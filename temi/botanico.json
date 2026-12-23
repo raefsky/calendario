@@ -1,0 +1,24 @@
+{
+  "id": "botanico",
+  "nome": "Botanico",
+  "descrizione": "Crema, verde salvia, bruno corteccia, terracotta. Serif morbido e corsivo, atmosfera da erbario, margini ampi.",
+  "colori": {
+    "carta": "#F0EADB", "inchiostro": "#33362B", "secondario": "#7E8468", "festivo": "#A65A3A",
+    "filetti": "#B9BC9F", "accento": "#5F6B4A", "pannello": "#F0EADB", "segnaposto": "#A3A68C"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "Fraunces", "peso": 400, "corsivo": true, "corpo": 58, "tracking": -10, "assi": { "SOFT": 60 }, "riserva": "Baskerville" },
+    "anno":            { "famiglia": "Fraunces", "peso": 300, "corpo": 14, "tracking": 120, "assi": { "SOFT": 60 }, "riserva": "Baskerville" },
+    "giorniSettimana": { "famiglia": "Fraunces", "peso": 500, "corpo": 7, "tracking": 120, "maiuscolo": true, "assi": { "SOFT": 60 }, "riserva": "Baskerville" },
+    "numeri":          { "famiglia": "Fraunces", "peso": 350, "corpo": 14, "assi": { "SOFT": 60 }, "riserva": "Baskerville" },
+    "numeriFestivi":   { "famiglia": "Fraunces", "peso": 550, "corsivo": true, "corpo": 14, "assi": { "SOFT": 60 }, "riserva": "Baskerville" },
+    "settimane":       { "famiglia": "Fraunces", "peso": 300, "corsivo": true, "corpo": 5.5, "riserva": "Baskerville" },
+    "secondario":      { "famiglia": "Fraunces", "peso": 300, "corsivo": true, "corpo": 7, "riserva": "Baskerville" }
+  },
+  "composizione": {
+    "layout": "A", "margine": 24, "fotoAlVivo": false, "proporzioneFoto": 0.6,
+    "allineamento": "centro", "allineamentoNumeri": "centro", "etichetteGiorni": "abbreviate",
+    "disposizioneTitolo": "affiancato", "ornamento": "doppioFiletto",
+    "filettiGriglia": false, "righeFisse": true, "elencoFestivita": true
+  }
+}

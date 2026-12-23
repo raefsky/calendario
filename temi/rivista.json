@@ -1,0 +1,24 @@
+{
+  "id": "rivista",
+  "nome": "Rivista",
+  "descrizione": "Bianco carta, nero tipografico, rosso cupo. Titolo grande in serif, informazioni piccole in sans, foto a tutta pagina come in un servizio fotografico.",
+  "colori": {
+    "carta": "#F4F1EA", "inchiostro": "#1E1C1A", "secondario": "#7A746B", "festivo": "#8A2A22",
+    "filetti": "#BDB6AA", "accento": "#8A2A22", "pannello": "#F4F1EA", "segnaposto": "#A29B90"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "EB Garamond", "peso": 500, "corpo": 66, "tracking": -16, "riserva": "Baskerville" },
+    "anno":            { "famiglia": "IBM Plex Sans", "peso": 500, "corpo": 8, "tracking": 320, "riserva": "Avenir Next" },
+    "giorniSettimana": { "famiglia": "IBM Plex Sans", "peso": 500, "corpo": 6, "tracking": 140, "maiuscolo": true, "riserva": "Avenir Next" },
+    "numeri":          { "famiglia": "EB Garamond", "peso": 400, "corpo": 15, "cifreAllineate": true, "riserva": "Baskerville" },
+    "numeriFestivi":   { "famiglia": "EB Garamond", "peso": 600, "corpo": 15, "cifreAllineate": true, "riserva": "Baskerville" },
+    "settimane":       { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 5, "tracking": 40, "riserva": "Avenir Next" },
+    "secondario":      { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 6, "tracking": 20, "riserva": "Avenir Next" }
+  },
+  "composizione": {
+    "layout": "B", "margine": 18, "fotoAlVivo": true, "proporzioneFoto": 0.6,
+    "allineamento": "sinistra", "allineamentoNumeri": "destra", "etichetteGiorni": "abbreviate",
+    "disposizioneTitolo": "sovrapposto", "ornamento": "filetto",
+    "filettiGriglia": false, "righeFisse": false, "elencoFestivita": true
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "art-deco",
+  "nome": "Art Déco Luxury",
+  "descrizione": "Nero, champagne, oro antico piatto, avorio. Simmetria controllata, linee sottili, maiuscole spaziate.",
+  "colori": {
+    "carta": "#141311", "inchiostro": "#E7DBBE", "secondario": "#9A8C6C", "festivo": "#C4A35C",
+    "filetti": "#B08F4C", "accento": "#C4A35C", "pannello": "#141311", "segnaposto": "#55524C"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "Poiret One", "peso": 400, "corpo": 58, "tracking": 420, "maiuscolo": true, "riserva": "Futura" },
+    "anno":            { "famiglia": "Josefin Sans", "peso": 400, "corpo": 10, "tracking": 700, "riserva": "Futura" },
+    "giorniSettimana": { "famiglia": "Josefin Sans", "peso": 500, "corpo": 7, "tracking": 260, "maiuscolo": true, "riserva": "Futura" },
+    "numeri":          { "famiglia": "Josefin Sans", "peso": 300, "corpo": 14.5, "riserva": "Futura" },
+    "numeriFestivi":   { "famiglia": "Josefin Sans", "peso": 600, "corpo": 14.5, "riserva": "Futura" },
+    "settimane":       { "famiglia": "Josefin Sans", "peso": 300, "corpo": 5.5, "tracking": 80, "riserva": "Futura" },
+    "secondario":      { "famiglia": "Josefin Sans", "peso": 300, "corpo": 6.5, "tracking": 120, "riserva": "Futura" }
+  },
+  "composizione": {
+    "layout": "A", "margine": 22, "fotoAlVivo": false, "proporzioneFoto": 0.6,
+    "allineamento": "centro", "allineamentoNumeri": "centro", "etichetteGiorni": "iniziali",
+    "disposizioneTitolo": "sovrapposto", "ornamento": "doppioFiletto",
+    "filettiGriglia": false, "righeFisse": true, "elencoFestivita": false
+  }
+}

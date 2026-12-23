@@ -1,0 +1,24 @@
+{
+  "id": "glamour-70",
+  "nome": "Glamour Analogico Anni Settanta",
+  "descrizione": "Crema, tabacco, marrone, arancio bruciato, oliva desaturato. Serif morbido da rivista, sans geometrico, impaginazione dinamica.",
+  "colori": {
+    "carta": "#EFE4CE", "inchiostro": "#3A2416", "secondario": "#7E6E4E", "festivo": "#B0501F",
+    "filetti": "#C7B693", "accento": "#B0501F", "pannello": "#EFE4CE", "segnaposto": "#8D7F66"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "Fraunces", "peso": 560, "corsivo": true, "corpo": 64, "tracking": -18, "assi": { "SOFT": 100, "WONK": 1 }, "riserva": "Baskerville" },
+    "anno":            { "famiglia": "Fraunces", "peso": 300, "corpo": 30, "tracking": -10, "assi": { "SOFT": 100 }, "riserva": "Baskerville" },
+    "giorniSettimana": { "famiglia": "Jost", "peso": 500, "corpo": 6.5, "tracking": 200, "maiuscolo": true, "riserva": "Futura" },
+    "numeri":          { "famiglia": "Jost", "peso": 400, "corpo": 14, "riserva": "Futura" },
+    "numeriFestivi":   { "famiglia": "Jost", "peso": 600, "corpo": 14, "riserva": "Futura" },
+    "settimane":       { "famiglia": "Jost", "peso": 400, "corpo": 5.5, "tracking": 60, "riserva": "Futura" },
+    "secondario":      { "famiglia": "Jost", "peso": 400, "corpo": 6.5, "tracking": 40, "riserva": "Futura" }
+  },
+  "composizione": {
+    "layout": "B", "margine": 16, "fotoAlVivo": true, "proporzioneFoto": 0.6,
+    "allineamento": "sinistra", "allineamentoNumeri": "sinistra", "etichetteGiorni": "iniziali",
+    "disposizioneTitolo": "affiancato", "ornamento": "nessuno",
+    "filettiGriglia": false, "righeFisse": false, "elencoFestivita": true
+  }
+}

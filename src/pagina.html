@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario d'Autore</title>
+<style>/*STILE*/</style>
+</head>
+<body>
+<main id="tela"><canvas id="foglio" aria-label="Anteprima della pagina"></canvas></main>
+<aside>
+  <h1>Calendario d'Autore</h1>
+  <p>Prototipo: gennaio 2027, A3 verticale</p>
+  <section><h2>Pagina</h2>
+    <div class="riga"><label for="stile">Stile</label><select id="stile"></select></div>
+    <div class="riga"><label><input type="checkbox" id="guide" checked> Guide di stampa</label></div>
+  </section>
+  <section><h2>Foto</h2>
+    <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+    <button class="pieno" id="scegli">Scegli una foto…</button>
+    <p id="datiFoto">JPEG o PNG. Puoi anche trascinarla sulla pagina.</p>
+    <div class="riga"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0" max="1" step="any" disabled><span id="percento"></span></div>
+    <div class="riga"><button id="intera" disabled>Foto intera</button><button id="riempi" disabled>Riempi l'area</button></div>
+  </section>
+  <section><h2>Stampa</h2>
+    <div class="riga"><label><input type="checkbox" id="segni"> Segni di taglio</label></div>
+    <button class="pieno" id="esporta">Esporta il PDF</button>
+    <p>RGB, abbondanza di 3 mm. La foto entra nel PDF senza essere ricompressa.</p>
+  </section>
+  <p id="messaggio" role="status"></p>
+</aside>
+<script>/*CODICE*/</script>
+</body>
+</html>

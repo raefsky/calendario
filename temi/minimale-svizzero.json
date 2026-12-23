@@ -1,0 +1,24 @@
+{
+  "id": "minimale-svizzero",
+  "nome": "Minimale Svizzero",
+  "descrizione": "Bianco, nero, un rosso segnale per le festività. Griglia rigorosa, allineamento a sinistra, molto spazio bianco e numeri grandi.",
+  "colori": {
+    "carta": "#F6F5F1", "inchiostro": "#161616", "secondario": "#7D7D7A", "festivo": "#C8321E",
+    "filetti": "#1A1A1A", "accento": "#C8321E", "pannello": "#F6F5F1", "segnaposto": "#B4B3AE"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "Jost", "peso": 500, "corpo": 60, "tracking": -20, "riserva": "Futura" },
+    "anno":            { "famiglia": "Jost", "peso": 300, "corpo": 60, "tracking": -20, "riserva": "Futura" },
+    "giorniSettimana": { "famiglia": "IBM Plex Sans", "peso": 500, "corpo": 6.5, "tracking": 60, "riserva": "Avenir Next" },
+    "numeri":          { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 17, "riserva": "Avenir Next" },
+    "numeriFestivi":   { "famiglia": "IBM Plex Sans", "peso": 600, "corpo": 17, "riserva": "Avenir Next" },
+    "settimane":       { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 5.5, "tracking": 20, "riserva": "Avenir Next" },
+    "secondario":      { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 6.5, "tracking": 10, "riserva": "Avenir Next" }
+  },
+  "composizione": {
+    "layout": "A", "margine": 20, "fotoAlVivo": false, "proporzioneFoto": 0.58,
+    "allineamento": "sinistra", "allineamentoNumeri": "sinistra", "etichetteGiorni": "abbreviate",
+    "disposizioneTitolo": "affiancato", "ornamento": "filetto",
+    "filettiGriglia": true, "righeFisse": true, "elencoFestivita": true
+  }
+}

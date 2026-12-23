@@ -1,0 +1,24 @@
+{
+  "id": "fine-art-bn",
+  "nome": "Fine Art Bianco e Nero",
+  "descrizione": "Nero carbone, grigio argento, bianco caldo. Fotografia protagonista, margini ampi, serif leggero e piccole informazioni in sans.",
+  "colori": {
+    "carta": "#F3F0EA", "inchiostro": "#1B1B1A", "secondario": "#8C8984", "festivo": "#1B1B1A",
+    "filetti": "#C9C5BE", "accento": "#6E6B66", "pannello": "#F3F0EA", "segnaposto": "#A7A49E"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "Cormorant Garamond", "peso": 300, "corpo": 92, "tracking": -12, "riserva": "Baskerville" },
+    "anno":            { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 8, "tracking": 380, "riserva": "Avenir Next" },
+    "giorniSettimana": { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 6.5, "tracking": 160, "maiuscolo": true, "riserva": "Avenir Next" },
+    "numeri":          { "famiglia": "Cormorant Garamond", "peso": 400, "corpo": 21, "cifreAllineate": true, "riserva": "Baskerville" },
+    "numeriFestivi":   { "famiglia": "Cormorant Garamond", "peso": 700, "corpo": 21, "cifreAllineate": true, "riserva": "Baskerville" },
+    "settimane":       { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 5.5, "tracking": 40, "riserva": "Avenir Next" },
+    "secondario":      { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 6.5, "tracking": 30, "riserva": "Avenir Next" }
+  },
+  "composizione": {
+    "layout": "A", "margine": 26, "fotoAlVivo": false, "proporzioneFoto": 0.62,
+    "allineamento": "sinistra", "allineamentoNumeri": "destra", "etichetteGiorni": "abbreviate",
+    "disposizioneTitolo": "sovrapposto", "ornamento": "nessuno",
+    "filettiGriglia": false, "righeFisse": true, "elencoFestivita": true
+  }
+}

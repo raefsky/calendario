@@ -1,0 +1,24 @@
+{
+  "id": "bauhaus",
+  "nome": "Bauhaus",
+  "descrizione": "Écru, nero, un solo accento rosso mattone. Sans geometrico, anno in grande come elemento grafico, impaginazione asimmetrica.",
+  "colori": {
+    "carta": "#ECE6D8", "inchiostro": "#1C1B19", "secondario": "#6F6A60", "festivo": "#B5452B",
+    "filetti": "#1C1B19", "accento": "#B5452B", "pannello": "#ECE6D8", "segnaposto": "#A39C8E"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "Jost", "peso": 600, "corpo": 30, "tracking": 120, "maiuscolo": true, "riserva": "Futura" },
+    "anno":            { "famiglia": "Jost", "peso": 700, "corpo": 30, "tracking": -30, "riserva": "Futura" },
+    "giorniSettimana": { "famiglia": "Jost", "peso": 600, "corpo": 6.5, "tracking": 180, "maiuscolo": true, "riserva": "Futura" },
+    "numeri":          { "famiglia": "Jost", "peso": 400, "corpo": 14, "riserva": "Futura" },
+    "numeriFestivi":   { "famiglia": "Jost", "peso": 700, "corpo": 14, "riserva": "Futura" },
+    "settimane":       { "famiglia": "Jost", "peso": 400, "corpo": 5.5, "tracking": 60, "riserva": "Futura" },
+    "secondario":      { "famiglia": "Jost", "peso": 400, "corpo": 6.5, "tracking": 40, "riserva": "Futura" }
+  },
+  "composizione": {
+    "layout": "C", "margine": 18, "fotoAlVivo": true, "proporzioneFoto": 0.58,
+    "allineamento": "sinistra", "allineamentoNumeri": "sinistra", "etichetteGiorni": "iniziali",
+    "disposizioneTitolo": "annoGrande", "ornamento": "filetto",
+    "filettiGriglia": false, "righeFisse": true, "elencoFestivita": true
+  }
+}

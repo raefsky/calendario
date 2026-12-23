@@ -1,0 +1,24 @@
+{
+  "id": "rinascimento",
+  "nome": "Rinascimento Contemporaneo",
+  "descrizione": "Avorio, ocra, terra d'ombra, bordeaux, nero caldo. Serif classici, maiuscolette, proporzioni armoniche e titoli discreti.",
+  "colori": {
+    "carta": "#EEE6D5", "inchiostro": "#2A211B", "secondario": "#7A6853", "festivo": "#6E1F23",
+    "filetti": "#BFA87F", "accento": "#9C7130", "pannello": "#EEE6D5", "segnaposto": "#8F8170"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "Cormorant SC", "peso": 500, "corpo": 50, "tracking": 70, "riserva": "Baskerville" },
+    "anno":            { "famiglia": "EB Garamond", "peso": 400, "corsivo": true, "corpo": 17, "tracking": 10, "riserva": "Baskerville" },
+    "giorniSettimana": { "famiglia": "Cormorant SC", "peso": 500, "corpo": 9.5, "tracking": 90, "riserva": "Baskerville" },
+    "numeri":          { "famiglia": "EB Garamond", "peso": 400, "corpo": 16.5, "riserva": "Baskerville" },
+    "numeriFestivi":   { "famiglia": "EB Garamond", "peso": 500, "corsivo": true, "corpo": 16.5, "riserva": "Baskerville" },
+    "settimane":       { "famiglia": "EB Garamond", "peso": 400, "corsivo": true, "corpo": 7.5, "riserva": "Baskerville" },
+    "secondario":      { "famiglia": "EB Garamond", "peso": 400, "corsivo": true, "corpo": 8.5, "riserva": "Baskerville" }
+  },
+  "composizione": {
+    "layout": "C", "margine": 22, "fotoAlVivo": true, "proporzioneFoto": 0.6,
+    "allineamento": "sinistra", "allineamentoNumeri": "centro", "etichetteGiorni": "abbreviate",
+    "disposizioneTitolo": "sovrapposto", "ornamento": "filetto",
+    "filettiGriglia": true, "righeFisse": true, "elencoFestivita": true
+  }
+}

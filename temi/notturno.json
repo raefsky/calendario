@@ -1,0 +1,24 @@
+{
+  "id": "notturno",
+  "nome": "Notturno",
+  "descrizione": "Fondo quasi nero, testo avorio, grigio fumo, un rame spento per le festività. Pensato per foto scure e notturne.",
+  "colori": {
+    "carta": "#121212", "inchiostro": "#E9E3D6", "secondario": "#8A857C", "festivo": "#C08A62",
+    "filetti": "#3A3835", "accento": "#C08A62", "pannello": "#121212", "segnaposto": "#3E3C39"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "Cormorant Garamond", "peso": 300, "corpo": 80, "tracking": -8, "riserva": "Baskerville" },
+    "anno":            { "famiglia": "IBM Plex Sans", "peso": 300, "corpo": 8, "tracking": 500, "riserva": "Avenir Next" },
+    "giorniSettimana": { "famiglia": "IBM Plex Sans", "peso": 400, "corpo": 6, "tracking": 200, "maiuscolo": true, "riserva": "Avenir Next" },
+    "numeri":          { "famiglia": "Cormorant Garamond", "peso": 400, "corpo": 18, "cifreAllineate": true, "riserva": "Baskerville" },
+    "numeriFestivi":   { "famiglia": "Cormorant Garamond", "peso": 600, "corpo": 18, "cifreAllineate": true, "riserva": "Baskerville" },
+    "settimane":       { "famiglia": "IBM Plex Sans", "peso": 300, "corpo": 5.5, "tracking": 40, "riserva": "Avenir Next" },
+    "secondario":      { "famiglia": "IBM Plex Sans", "peso": 300, "corpo": 6.5, "tracking": 30, "riserva": "Avenir Next" }
+  },
+  "composizione": {
+    "layout": "B", "margine": 20, "fotoAlVivo": true, "proporzioneFoto": 0.6,
+    "allineamento": "sinistra", "allineamentoNumeri": "destra", "etichetteGiorni": "abbreviate",
+    "disposizioneTitolo": "sovrapposto", "ornamento": "nessuno",
+    "filettiGriglia": false, "righeFisse": true, "elencoFestivita": true
+  }
+}

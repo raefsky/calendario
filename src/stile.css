@@ -1,0 +1,22 @@
+:root { color-scheme: light dark; --fondo: #7d7d7d; --pannello: #ececec; --testo: #1d1d1d; --lieve: #5c5c5c; --linea: #c4c4c4; --campo: #fafafa; --avviso: #96281b; }
+@media (prefers-color-scheme: dark) { :root { --fondo: #4a4a4a; --pannello: #262626; --testo: #e6e6e6; --lieve: #a3a3a3; --linea: #444; --campo: #333; --avviso: #e08a7d; } }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 300px; font: 13px/1.45 "Noto Sans", "Helvetica Neue", Arial, sans-serif; color: var(--testo); background: var(--fondo); }
+#tela { position: relative; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+aside { background: var(--pannello); border-left: 1px solid var(--linea); padding: 18px 18px 24px; overflow-y: auto; }
+h1 { font-size: 15px; font-weight: 600; margin: 0; }
+h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; padding-top: 14px; border-top: 1px solid var(--linea); }
+section { margin-top: 16px; }
+p { margin: 4px 0; color: var(--lieve); }
+.riga { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+.riga > label[for]:not(.lungo) { width: 62px; flex: none; color: var(--lieve); }
+select, button { font: inherit; color: inherit; background: var(--campo); border: 1px solid var(--linea); border-radius: 2px; padding: 4px 8px; min-height: 28px; }
+select, input[type=range] { flex: 1; min-width: 0; }
+input { accent-color: #808080; }
+button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--lieve); } button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--lieve); outline-offset: 1px; }
+.pieno { width: 100%; } #percento { width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+.avviso { color: var(--avviso); } .nome { overflow-wrap: anywhere; color: var(--testo); }
+@media (max-width: 760px) { body { grid-template: 55vh 1fr / 1fr; } aside { border-left: 0; border-top: 1px solid var(--linea); } }

@@ -1,0 +1,24 @@
+{
+  "id": "zen",
+  "nome": "Zen",
+  "descrizione": "Carta di riso, grigio inchiostro, un rosso lacca appena accennato. Foto grande, calendario piccolo e discreto, tanto spazio vuoto.",
+  "colori": {
+    "carta": "#F1EDE4", "inchiostro": "#2B2A27", "secondario": "#97928A", "festivo": "#9E3B2C",
+    "filetti": "#D4CEC2", "accento": "#9E3B2C", "pannello": "#F1EDE4", "segnaposto": "#B9B3A8"
+  },
+  "tipografia": {
+    "mese":            { "famiglia": "Cormorant Garamond", "peso": 300, "corsivo": true, "corpo": 46, "tracking": 0, "riserva": "Baskerville" },
+    "anno":            { "famiglia": "Cormorant Garamond", "peso": 400, "corpo": 9, "tracking": 500, "riserva": "Baskerville" },
+    "giorniSettimana": { "famiglia": "Cormorant Garamond", "peso": 500, "corpo": 7, "tracking": 200, "maiuscolo": true, "riserva": "Baskerville" },
+    "numeri":          { "famiglia": "Cormorant Garamond", "peso": 400, "corpo": 12, "cifreAllineate": true, "riserva": "Baskerville" },
+    "numeriFestivi":   { "famiglia": "Cormorant Garamond", "peso": 600, "corpo": 12, "cifreAllineate": true, "riserva": "Baskerville" },
+    "settimane":       { "famiglia": "Cormorant Garamond", "peso": 400, "corsivo": true, "corpo": 5.5, "riserva": "Baskerville" },
+    "secondario":      { "famiglia": "Cormorant Garamond", "peso": 400, "corsivo": true, "corpo": 7, "riserva": "Baskerville" }
+  },
+  "composizione": {
+    "layout": "A", "margine": 34, "fotoAlVivo": false, "proporzioneFoto": 0.66,
+    "allineamento": "centro", "allineamentoNumeri": "centro", "etichetteGiorni": "iniziali",
+    "disposizioneTitolo": "sovrapposto", "ornamento": "nessuno",
+    "filettiGriglia": false, "righeFisse": true, "elencoFestivita": false
+  }
+}
