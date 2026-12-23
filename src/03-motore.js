@@ -45,6 +45,11 @@ class Riga {
     }
     return c < a ? Rett(x, y, 0, 0) : Rett(x + a * this.u, y - d * this.u, (c - a) * this.u, (d - b) * this.u);
   }
+  // Vero se un glifo di questa riga tocca un glifo dell'altra (rettangoli dei singoli glifi).
+  tocca(x, y, altra, X, Y) {
+    const box = (r, x, y) => r.glifi.map(g => { const t = Object.create(r); t.glifi = [g]; return t.ingombro(x, y); }).filter(b => b.w > 0), B = box(altra, X, Y);
+    return box(this, x, y).some(a => B.some(b => { const i = interseca(a, b); return i.w > .05 && i.h > .05; }));
+  }
   xIn(x0, w, a) { return a === "sinistra" ? x0 : a === "centro" ? x0 + (w - this.larghezza) / 2 : x0 + w - this.larghezza; }
 }
 
@@ -74,10 +79,22 @@ const Inq = {
 };
 
 const progettoBase = () => ({
-  anno: 2027, mese: 1, formato: "a3Verticale", mostraSettimane: true,
+  anno: 2027, titolo: "Calendario 2027", formato: "a3Verticale", mostraSettimane: true, tema: null, copertina: true,
   stampa: { abbondanza: 3, areaSicura: 10, rilegatura: "alto", profonditaRilegatura: 18 },
-  tema: null, foto: null, ritaglio: { centroX: .5, centroY: .5, zoom: 1 }
+  collage: { disposizione: "griglia", mesePrincipale: 1, spazio: 3, etichette: true },
+  mesi: Array.from({ length: 12 }, () => ({ foto: null, ritaglio: { centroX: .5, centroY: .5, zoom: 1 } }))
 });
+
+// Collage della copertina: per ogni mese il rettangolo della sua foto.
+function celleCollage(a, c, orizzontale, spazio, etichetta) {
+  const mosaico = c.disposizione === "mosaico", [nc, nr] = mosaico ? [5, 3] : orizzontale ? [6, 2] : [4, 3], passo = spazio + etichetta;
+  const w = (a.w - spazio * (nc - 1)) / nc, h = (a.h - passo * (nr - 1) - etichetta) / nr;
+  const cella = (x, y, n = 1) => Rett(a.x + x * (w + spazio), a.y + y * (h + passo), w * n + spazio * (n - 1), h * n + passo * (n - 1));
+  if (!mosaico) return Array.from({ length: 12 }, (_, i) => [i + 1, cella(i % nc, Math.floor(i / nc))]);
+  const altri = Array.from({ length: 12 }, (_, i) => i + 1).filter(m => m !== c.mesePrincipale), out = [[c.mesePrincipale, cella(0, 0, 2)]];
+  for (let y = 0; y < nr; y++) for (let x = 0; x < nc; x++) if (!(y < 2 && x < 2) && altri.length) out.push([altri.shift(), cella(x, y)]);
+  return out;
+}
 
 function aree(p) {
   const g = geometria(p), c = p.tema.composizione, s = g.scala, W = g.finita.w, H = g.finita.h, b = p.stampa.abbondanza, T = g.testo;
@@ -101,10 +118,10 @@ function aree(p) {
   return { foto, blocco: Rett(x0, alto, x1 - x0, Math.min(H - marg, T.y1) - alto) };
 }
 
-// Restituisce { comandi, registro, geometria, areaFoto }.
-function disegnaPagina(p) {
+// Disegna la pagina n (0 = copertina, 1…12 = mesi). Restituisce { comandi, registro, geometria, areaFoto }.
+function disegnaPagina(p, n) {
   const g = geometria(p), s = g.scala, { colori: col, tipografia: tip, composizione: comp } = p.tema;
-  const a = aree(p), gr = Cal.griglia(p.anno, p.mese), comandi = [], registro = [];
+  const comandi = [], registro = [];
   const rett = (r, c) => comandi.push({ t: "rett", r, c });
   const linea = (x0, y0, x1, y1, pt) => comandi.push({ t: "linea", x0, y0, x1, y1, w: mm(pt), c: col.filetti });
   const cornice = (r, pt) => comandi.push({ t: "cornice", r, w: mm(pt), c: col.filetti });
@@ -112,9 +129,11 @@ function disegnaPagina(p) {
   const scrivi = (r, x, y) => { comandi.push({ t: "testo", riga: r, x, y }); registro.push({ testo: r.testo, area: r.ingombro(x, y), riga: r, x, y }); };
 
   rett(g.conAbbondanza, col.carta);
-  const area = interseca(a.foto, g.conAbbondanza);
-  if (p.foto) comandi.push({ t: "foto", area, dove: Inq.rettangolo(area, p.foto.pixel, p.ritaglio), foto: p.foto });
-  else rett(area, col.segnaposto);
+  const fotografia = (area, foto, ritaglio) => foto ? comandi.push({ t: "foto", area, dove: Inq.rettangolo(area, foto.pixel, ritaglio), foto }) : rett(area, col.segnaposto);
+  if (n === 0) { copertina(); return { comandi, registro, geometria: g, areaFoto: null }; }
+
+  const a = aree(p), gr = Cal.griglia(p.anno, n), area = interseca(a.foto, g.conAbbondanza);
+  fotografia(area, p.mesi[n - 1].foto, p.mesi[n - 1].ritaglio);
   if (a.pannello) { rett(a.pannello, col.pannello); if (comp.ornamento === "doppioFiletto") { cornice(rientra(a.pannello, 3.2 * s), .5); cornice(rientra(a.pannello, 4.4 * s), .25); } }
 
   const all = comp.allineamento, elenco = comp.elencoFestivita ? gr.festivita.map(f => R(f.giorno + "\u2002" + f.nome, tip.secondario, col.secondario)) : [];
@@ -138,8 +157,25 @@ function disegnaPagina(p) {
   }
   return { comandi, registro, geometria: g, areaFoto: area };
 
+  function copertina() {
+    const T = g.testo, W = g.finita.w, H = g.finita.h, marg = Math.max(comp.margine * s, p.stampa.areaSicura), c = p.collage;
+    const x0 = Math.max(marg, T.x), y0 = Math.max(marg, T.y), w = W - marg - x0, h = (W > H ? .62 : .66) * H - y0, al = comp.allineamento === "centro" ? "centro" : "sinistra";
+    for (const [m, r] of celleCollage(Rett(x0, y0, w, h), c, W > H, c.spazio * s, c.etichette ? 7 * s : 0)) {
+      const q = p.mesi[m - 1]; fotografia(r, q.foto, { ...q.ritaglio, zoom: 1 });
+      if (c.etichette) { const e = R(Cal.mesi[m - 1], tip.secondario, col.secondario); scrivi(e, e.xIn(r.x, r.w, al), r.y1 + 4.2 * s); }
+    }
+    const st = { ...tip.mese, corpo: tip.mese.corpo * 1.5 }; let rA = R(String(p.anno), st, col.inchiostro);
+    if (rA.larghezza > w) rA = R(String(p.anno), st, col.inchiostro, st.corpo * s * w / rA.larghezza);
+    const base = y0 + h + 22 * s + rA.altezzaMaiuscole; scrivi(rA, rA.xIn(x0, w, al), base);
+    let rT = R(p.titolo || " ", tip.anno, col.accento); if (rT.larghezza > w) rT = R(p.titolo, tip.anno, col.accento, rT.corpo * w / rT.larghezza);
+    // Se il titolo toccherebbe le cifre che scendono sotto la riga (il 7 di Cormorant), va appena più in basso.
+    const xA = rA.xIn(x0, w, al), xT = rT.xIn(x0, w, al); let bT = base + 12 * s + rT.altezzaMaiuscole;
+    if (rT.tocca(xT, bT, rA, xA, base)) bT = rA.ingombro(xA, base).y1 + 4 * s + rT.altezzaMaiuscole;
+    scrivi(rT, xT, bT);
+  }
+
   function titolo(x, y, w, al) {
-    const B = comp.layout === "B", nome = Cal.mesi[p.mese - 1], anno = String(p.anno), cM = tip.mese.corpo * s * (B ? .66 : 1);
+    const B = comp.layout === "B", nome = Cal.mesi[n - 1], anno = String(p.anno), cM = tip.mese.corpo * s * (B ? .66 : 1);
     let rM = R(nome, tip.mese, col.inchiostro, cM), rA = R(anno, tip.anno, col.accento, tip.anno.corpo * s * (B ? .8 : 1)), h, sx, lt;
     if (comp.disposizioneTitolo === "affiancato") {
       const sp = 5 * s;

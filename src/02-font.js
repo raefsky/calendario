@@ -198,10 +198,10 @@ const Font = (() => {
         const sl = o + r.u16(o + 4), fl = o + r.u16(o + 6), ll = o + r.u16(o + 8); let sc = 0;
         for (let i = 0; i < r.u16(sl); i++) { const t = r.tag(sl + 2 + i * 6); if (t === "latn" || (t === "DFLT" && !sc)) sc = sl + r.u16(sl + 2 + i * 6 + 4); }
         if (sc && r.u16(sc)) {
-          const ls = sc + r.u16(sc), idx = new Set();
+          const ls = sc + r.u16(sc), idx = new Set(), alt = this.variantiFunzioni(o);
           for (let i = 0; i < r.u16(ls + 4); i++) {
             const p = fl + 2 + r.u16(ls + 6 + i * 2) * 6;
-            if (tags.includes(r.tag(p))) { const q = fl + r.u16(p + 4); for (let j = 0; j < r.u16(q + 2); j++) idx.add(r.u16(q + 4 + j * 2)); }
+            if (tags.includes(r.tag(p))) { const q = alt.get(r.u16(ls + 6 + i * 2)) ?? fl + r.u16(p + 4); for (let j = 0; j < r.u16(q + 2); j++) idx.add(r.u16(q + 4 + j * 2)); }
           }
           for (const i of [...idx].sort((a, b) => a - b)) {
             const l = ll + r.u16(ll + 2 + i * 2); let tipo = r.u16(l); const sub = [];
@@ -215,6 +215,19 @@ const Font = (() => {
         }
       }
       this.regole.set(k, ris); return ris;
+    }
+    // Font variabili: a certi valori (es. corpi piccoli) alcune funzioni usano altre regole, e quindi altre forme.
+    variantiFunzioni(o) {
+      const r = this.f.r, m = new Map(); if (r.u32(o) !== 0x00010001 || !r.u32(o + 10)) return m;
+      const v = o + r.u32(o + 10);
+      for (let i = 0; i < r.u32(v + 4); i++) {
+        const cs = v + r.u32(v + 8 + i * 8), fs = v + r.u32(v + 12 + i * 8); let vale = true;
+        for (let k = 0; k < r.u16(cs) && vale; k++) { const c = cs + r.u32(cs + 2 + k * 4), x = this.coord[r.u16(c + 2)]; vale = r.u16(c) === 1 && x >= r.f2(c + 4) && x <= r.f2(c + 6); }
+        if (!vale) continue;
+        for (let k = 0; k < r.u16(fs + 4); k++) m.set(r.u16(fs + 6 + k * 6), fs + r.u32(fs + 8 + k * 6));
+        break;
+      }
+      return m;
     }
     copertura(o, g) {
       const r = this.f.r, n = r.u16(o + 2);
@@ -290,7 +303,7 @@ const Font = (() => {
       const gl = [...testo].map(c => ({ g: this.f.glifo(c.codePointAt(0)), t: c }));
       // Spazio di mezzo em assente nel font: il Mac lo prende da un font di sistema. Stessa larghezza (misurata).
       for (const e of gl) if (e.t === "\u2002" && !e.g) { e.g = this.f.glifo(32); e.largo = this.f.upem * (this.f.famiglia === "Fraunces" ? .5 : .278); }
-      this.sostituisci(gl, tracking ? funzioni : ["liga", "clig", ...funzioni]);
+      this.sostituisci(gl, ["rvrn", "rclt", ...(tracking ? [] : ["liga", "clig"]), ...funzioni]);
       const k = tracking / 1000 * this.f.upem; let x = 0;
       gl.forEach((e, i) => { e.x = x; e.adv = e.largo ?? this.glifo(e.g).adv; x += e.adv + k + (tracking && i + 1 < gl.length ? this.crenatura(e.g, gl[i + 1].g) : 0); });
       return { glifi: gl, larghezza: gl.length ? x - k : 0 };

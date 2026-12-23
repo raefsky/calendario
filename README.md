@@ -3,11 +3,13 @@
 Calendari fotografici da stampare, in una sola pagina che funziona nel browser anche senza internet.
 Le foto restano sul computer: niente viene caricato in rete.
 
-**Stato: prototipo.** Per ora c'è solo gennaio 2027 in A3 verticale, con dieci stili, una foto (JPEG o PNG), zoom e PDF.
+**Stato: in lavorazione.** Calendario 2027 in A3 verticale: copertina con il collage delle foto, dodici mesi, dieci stili,
+foto JPEG e PNG, PDF. **Il lavoro non si salva ancora:** esporta il PDF prima di chiudere la pagina.
 
 ## Usarlo
 
-Apri `index.html` con Chromium. Scegli lo stile e la foto, inquadrala trascinandola, poi «Esporta il PDF».
+Apri `index.html` con Chromium. Scegli lo stile, aggiungi le foto (riempiono i mesi in ordine di nome),
+inquadrale trascinandole, poi «Esporta il PDF». Per scambiare due mesi, trascina uno sull'altro nell'elenco.
 
 Il PDF è RGB, con testo vettoriale, font incorporati, abbondanza di 3 mm, TrimBox e BleedBox, segni di taglio facoltativi.
 La foto entra nel PDF senza essere ricompressa. Non sono gestiti CMYK e PDF/X.
@@ -15,7 +17,7 @@ La foto entra nel PDF senza essere ricompressa. Non sono gestiti CMYK e PDF/X.
 ## Modificarlo
 
 Il codice è in `src/`, gli stili in `temi/`. Dopo una modifica: `python3 costruisci.py` ricrea `index.html`.
-Le prove in `verifiche/` confrontano ogni pagina con quella della versione Mac e richiedono quel progetto.
+`verifiche/esegui.sh` controlla date e testi e confronta ogni pagina con quella della versione Mac e richiedono quel progetto.
 
 ## Licenze
 

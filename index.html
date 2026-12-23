@@ -7,7 +7,7 @@
 <style>:root { color-scheme: light dark; --fondo: #7d7d7d; --pannello: #ececec; --testo: #1d1d1d; --lieve: #5c5c5c; --linea: #c4c4c4; --campo: #fafafa; --avviso: #96281b; }
 @media (prefers-color-scheme: dark) { :root { --fondo: #4a4a4a; --pannello: #262626; --testo: #e6e6e6; --lieve: #a3a3a3; --linea: #444; --campo: #333; --avviso: #e08a7d; } }
 * { box-sizing: border-box; }
-body { margin: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 300px; font: 13px/1.45 "Noto Sans", "Helvetica Neue", Arial, sans-serif; color: var(--testo); background: var(--fondo); }
+body { margin: 0; height: 100vh; display: grid; grid-template-columns: 146px minmax(0, 1fr) 300px; font: 13px/1.45 "Noto Sans", "Helvetica Neue", Arial, sans-serif; color: var(--testo); background: var(--fondo); }
 #tela { position: relative; overflow: hidden; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 canvas:active { cursor: grabbing; }
@@ -19,35 +19,54 @@ p { margin: 4px 0; color: var(--lieve); }
 .riga { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
 .riga > label[for]:not(.lungo) { width: 62px; flex: none; color: var(--lieve); }
 select, button { font: inherit; color: inherit; background: var(--campo); border: 1px solid var(--linea); border-radius: 2px; padding: 4px 8px; min-height: 28px; }
-select, input[type=range] { flex: 1; min-width: 0; }
+select, input[type=range], input[type=text] { flex: 1; min-width: 0; }
+input[type=text] { font: inherit; color: inherit; background: var(--campo); border: 1px solid var(--linea); border-radius: 2px; padding: 4px 8px; min-height: 28px; }
 input { accent-color: #808080; }
 button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--lieve); } button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 2px solid var(--lieve); outline-offset: 1px; }
 .pieno { width: 100%; } #percento { width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
 .avviso { color: var(--avviso); } .nome { overflow-wrap: anywhere; color: var(--testo); }
-@media (max-width: 760px) { body { grid-template: 55vh 1fr / 1fr; } aside { border-left: 0; border-top: 1px solid var(--linea); } }
+nav { background: var(--pannello); border-right: 1px solid var(--linea); overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+nav button { flex: none; background: none; border: 1px solid transparent; padding: 6px; text-align: center; color: var(--lieve); font-size: 12px; }
+nav canvas { position: static; display: block; width: 90px; height: 127px; margin: 0 auto 4px; cursor: inherit; touch-action: auto; }
+nav button[aria-current=true] { border-color: var(--lieve); color: var(--testo); }
+nav button.sopra { border: 1px dashed var(--testo); }
+[hidden] { display: none !important; }
+@media (max-width: 760px) { body { grid-template: 178px 45vh 1fr / 1fr; } nav { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--linea); } aside { border-left: 0; border-top: 1px solid var(--linea); } }
 </style>
 </head>
 <body>
+<nav id="pagine" aria-label="Pagine del calendario"></nav>
 <main id="tela"><canvas id="foglio" aria-label="Anteprima della pagina"></canvas></main>
 <aside>
   <h1>Calendario d'Autore</h1>
-  <p>Prototipo: gennaio 2027, A3 verticale</p>
-  <section><h2>Pagina</h2>
+  <p id="stato"></p>
+  <section><h2>Calendario</h2>
     <div class="riga"><label for="stile">Stile</label><select id="stile"></select></div>
+    <div class="riga"><label for="titolo">Titolo</label><input type="text" id="titolo" maxlength="80"></div>
     <div class="riga"><label><input type="checkbox" id="guide" checked> Guide di stampa</label></div>
+    <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
+    <button class="pieno" id="scegli">Aggiungi foto…</button>
+    <p>Le foto riempiono i mesi vuoti in ordine di nome. Puoi anche trascinarle sulla pagina.</p>
   </section>
-  <section><h2>Foto</h2>
-    <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
-    <button class="pieno" id="scegli">Scegli una foto…</button>
-    <p id="datiFoto">JPEG o PNG. Puoi anche trascinarla sulla pagina.</p>
-    <div class="riga"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0" max="1" step="any" disabled><span id="percento"></span></div>
-    <div class="riga"><button id="intera" disabled>Foto intera</button><button id="riempi" disabled>Riempi l'area</button></div>
+  <section id="sezCopertina"><h2>Copertina</h2>
+    <div class="riga"><label><input type="checkbox" id="includi" checked> Includi nel calendario</label></div>
+    <div class="riga"><label for="collage">Foto</label><select id="collage"><option value="griglia">Griglia</option><option value="mosaico">Mosaico, un mese in evidenza</option></select></div>
+    <div class="riga"><label for="principale">In evidenza</label><select id="principale"></select></div>
+    <div class="riga"><label><input type="checkbox" id="etichette" checked> Nome del mese sotto le foto</label></div>
+  </section>
+  <section id="sezFoto"><h2 id="titoloFoto">Foto</h2>
+    <p id="datiFoto"></p>
+    <div class="riga"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0" max="1" step="any"><span id="percento"></span></div>
+    <div class="riga"><button id="intera">Foto intera</button><button id="riempi">Riempi l'area</button></div>
+    <div class="riga"><button id="sostituisci">Scegli la foto…</button><button id="togli">Togli</button></div>
+    <p>Trascina la foto per inquadrarla. Per scambiare due mesi, trascina uno sull'altro nell'elenco a sinistra.</p>
   </section>
   <section><h2>Stampa</h2>
+    <div class="riga"><label for="cosa">Pagine</label><select id="cosa"><option value="tutte">Tutto il calendario</option><option value="una">Solo questa pagina</option></select></div>
     <div class="riga"><label><input type="checkbox" id="segni"> Segni di taglio</label></div>
     <button class="pieno" id="esporta">Esporta il PDF</button>
-    <p>RGB, abbondanza di 3 mm. La foto entra nel PDF senza essere ricompressa.</p>
+    <p>A3 verticale, RGB, abbondanza di 3 mm. Le foto entrano nel PDF senza essere ricompresse.</p>
   </section>
   <p id="messaggio" role="status"></p>
 </aside>
@@ -314,10 +333,10 @@ const Font = (() => {
         const sl = o + r.u16(o + 4), fl = o + r.u16(o + 6), ll = o + r.u16(o + 8); let sc = 0;
         for (let i = 0; i < r.u16(sl); i++) { const t = r.tag(sl + 2 + i * 6); if (t === "latn" || (t === "DFLT" && !sc)) sc = sl + r.u16(sl + 2 + i * 6 + 4); }
         if (sc && r.u16(sc)) {
-          const ls = sc + r.u16(sc), idx = new Set();
+          const ls = sc + r.u16(sc), idx = new Set(), alt = this.variantiFunzioni(o);
           for (let i = 0; i < r.u16(ls + 4); i++) {
             const p = fl + 2 + r.u16(ls + 6 + i * 2) * 6;
-            if (tags.includes(r.tag(p))) { const q = fl + r.u16(p + 4); for (let j = 0; j < r.u16(q + 2); j++) idx.add(r.u16(q + 4 + j * 2)); }
+            if (tags.includes(r.tag(p))) { const q = alt.get(r.u16(ls + 6 + i * 2)) ?? fl + r.u16(p + 4); for (let j = 0; j < r.u16(q + 2); j++) idx.add(r.u16(q + 4 + j * 2)); }
           }
           for (const i of [...idx].sort((a, b) => a - b)) {
             const l = ll + r.u16(ll + 2 + i * 2); let tipo = r.u16(l); const sub = [];
@@ -331,6 +350,19 @@ const Font = (() => {
         }
       }
       this.regole.set(k, ris); return ris;
+    }
+    // Font variabili: a certi valori (es. corpi piccoli) alcune funzioni usano altre regole, e quindi altre forme.
+    variantiFunzioni(o) {
+      const r = this.f.r, m = new Map(); if (r.u32(o) !== 0x00010001 || !r.u32(o + 10)) return m;
+      const v = o + r.u32(o + 10);
+      for (let i = 0; i < r.u32(v + 4); i++) {
+        const cs = v + r.u32(v + 8 + i * 8), fs = v + r.u32(v + 12 + i * 8); let vale = true;
+        for (let k = 0; k < r.u16(cs) && vale; k++) { const c = cs + r.u32(cs + 2 + k * 4), x = this.coord[r.u16(c + 2)]; vale = r.u16(c) === 1 && x >= r.f2(c + 4) && x <= r.f2(c + 6); }
+        if (!vale) continue;
+        for (let k = 0; k < r.u16(fs + 4); k++) m.set(r.u16(fs + 6 + k * 6), fs + r.u32(fs + 8 + k * 6));
+        break;
+      }
+      return m;
     }
     copertura(o, g) {
       const r = this.f.r, n = r.u16(o + 2);
@@ -406,7 +438,7 @@ const Font = (() => {
       const gl = [...testo].map(c => ({ g: this.f.glifo(c.codePointAt(0)), t: c }));
       // Spazio di mezzo em assente nel font: il Mac lo prende da un font di sistema. Stessa larghezza (misurata).
       for (const e of gl) if (e.t === "\u2002" && !e.g) { e.g = this.f.glifo(32); e.largo = this.f.upem * (this.f.famiglia === "Fraunces" ? .5 : .278); }
-      this.sostituisci(gl, tracking ? funzioni : ["liga", "clig", ...funzioni]);
+      this.sostituisci(gl, ["rvrn", "rclt", ...(tracking ? [] : ["liga", "clig"]), ...funzioni]);
       const k = tracking / 1000 * this.f.upem; let x = 0;
       gl.forEach((e, i) => { e.x = x; e.adv = e.largo ?? this.glifo(e.g).adv; x += e.adv + k + (tracking && i + 1 < gl.length ? this.crenatura(e.g, gl[i + 1].g) : 0); });
       return { glifi: gl, larghezza: gl.length ? x - k : 0 };
@@ -496,6 +528,11 @@ class Riga {
     }
     return c < a ? Rett(x, y, 0, 0) : Rett(x + a * this.u, y - d * this.u, (c - a) * this.u, (d - b) * this.u);
   }
+  // Vero se un glifo di questa riga tocca un glifo dell'altra (rettangoli dei singoli glifi).
+  tocca(x, y, altra, X, Y) {
+    const box = (r, x, y) => r.glifi.map(g => { const t = Object.create(r); t.glifi = [g]; return t.ingombro(x, y); }).filter(b => b.w > 0), B = box(altra, X, Y);
+    return box(this, x, y).some(a => B.some(b => { const i = interseca(a, b); return i.w > .05 && i.h > .05; }));
+  }
   xIn(x0, w, a) { return a === "sinistra" ? x0 : a === "centro" ? x0 + (w - this.larghezza) / 2 : x0 + w - this.larghezza; }
 }
 
@@ -525,10 +562,22 @@ const Inq = {
 };
 
 const progettoBase = () => ({
-  anno: 2027, mese: 1, formato: "a3Verticale", mostraSettimane: true,
+  anno: 2027, titolo: "Calendario 2027", formato: "a3Verticale", mostraSettimane: true, tema: null, copertina: true,
   stampa: { abbondanza: 3, areaSicura: 10, rilegatura: "alto", profonditaRilegatura: 18 },
-  tema: null, foto: null, ritaglio: { centroX: .5, centroY: .5, zoom: 1 }
+  collage: { disposizione: "griglia", mesePrincipale: 1, spazio: 3, etichette: true },
+  mesi: Array.from({ length: 12 }, () => ({ foto: null, ritaglio: { centroX: .5, centroY: .5, zoom: 1 } }))
 });
+
+// Collage della copertina: per ogni mese il rettangolo della sua foto.
+function celleCollage(a, c, orizzontale, spazio, etichetta) {
+  const mosaico = c.disposizione === "mosaico", [nc, nr] = mosaico ? [5, 3] : orizzontale ? [6, 2] : [4, 3], passo = spazio + etichetta;
+  const w = (a.w - spazio * (nc - 1)) / nc, h = (a.h - passo * (nr - 1) - etichetta) / nr;
+  const cella = (x, y, n = 1) => Rett(a.x + x * (w + spazio), a.y + y * (h + passo), w * n + spazio * (n - 1), h * n + passo * (n - 1));
+  if (!mosaico) return Array.from({ length: 12 }, (_, i) => [i + 1, cella(i % nc, Math.floor(i / nc))]);
+  const altri = Array.from({ length: 12 }, (_, i) => i + 1).filter(m => m !== c.mesePrincipale), out = [[c.mesePrincipale, cella(0, 0, 2)]];
+  for (let y = 0; y < nr; y++) for (let x = 0; x < nc; x++) if (!(y < 2 && x < 2) && altri.length) out.push([altri.shift(), cella(x, y)]);
+  return out;
+}
 
 function aree(p) {
   const g = geometria(p), c = p.tema.composizione, s = g.scala, W = g.finita.w, H = g.finita.h, b = p.stampa.abbondanza, T = g.testo;
@@ -552,10 +601,10 @@ function aree(p) {
   return { foto, blocco: Rett(x0, alto, x1 - x0, Math.min(H - marg, T.y1) - alto) };
 }
 
-// Restituisce { comandi, registro, geometria, areaFoto }.
-function disegnaPagina(p) {
+// Disegna la pagina n (0 = copertina, 1…12 = mesi). Restituisce { comandi, registro, geometria, areaFoto }.
+function disegnaPagina(p, n) {
   const g = geometria(p), s = g.scala, { colori: col, tipografia: tip, composizione: comp } = p.tema;
-  const a = aree(p), gr = Cal.griglia(p.anno, p.mese), comandi = [], registro = [];
+  const comandi = [], registro = [];
   const rett = (r, c) => comandi.push({ t: "rett", r, c });
   const linea = (x0, y0, x1, y1, pt) => comandi.push({ t: "linea", x0, y0, x1, y1, w: mm(pt), c: col.filetti });
   const cornice = (r, pt) => comandi.push({ t: "cornice", r, w: mm(pt), c: col.filetti });
@@ -563,9 +612,11 @@ function disegnaPagina(p) {
   const scrivi = (r, x, y) => { comandi.push({ t: "testo", riga: r, x, y }); registro.push({ testo: r.testo, area: r.ingombro(x, y), riga: r, x, y }); };
 
   rett(g.conAbbondanza, col.carta);
-  const area = interseca(a.foto, g.conAbbondanza);
-  if (p.foto) comandi.push({ t: "foto", area, dove: Inq.rettangolo(area, p.foto.pixel, p.ritaglio), foto: p.foto });
-  else rett(area, col.segnaposto);
+  const fotografia = (area, foto, ritaglio) => foto ? comandi.push({ t: "foto", area, dove: Inq.rettangolo(area, foto.pixel, ritaglio), foto }) : rett(area, col.segnaposto);
+  if (n === 0) { copertina(); return { comandi, registro, geometria: g, areaFoto: null }; }
+
+  const a = aree(p), gr = Cal.griglia(p.anno, n), area = interseca(a.foto, g.conAbbondanza);
+  fotografia(area, p.mesi[n - 1].foto, p.mesi[n - 1].ritaglio);
   if (a.pannello) { rett(a.pannello, col.pannello); if (comp.ornamento === "doppioFiletto") { cornice(rientra(a.pannello, 3.2 * s), .5); cornice(rientra(a.pannello, 4.4 * s), .25); } }
 
   const all = comp.allineamento, elenco = comp.elencoFestivita ? gr.festivita.map(f => R(f.giorno + "\u2002" + f.nome, tip.secondario, col.secondario)) : [];
@@ -589,8 +640,25 @@ function disegnaPagina(p) {
   }
   return { comandi, registro, geometria: g, areaFoto: area };
 
+  function copertina() {
+    const T = g.testo, W = g.finita.w, H = g.finita.h, marg = Math.max(comp.margine * s, p.stampa.areaSicura), c = p.collage;
+    const x0 = Math.max(marg, T.x), y0 = Math.max(marg, T.y), w = W - marg - x0, h = (W > H ? .62 : .66) * H - y0, al = comp.allineamento === "centro" ? "centro" : "sinistra";
+    for (const [m, r] of celleCollage(Rett(x0, y0, w, h), c, W > H, c.spazio * s, c.etichette ? 7 * s : 0)) {
+      const q = p.mesi[m - 1]; fotografia(r, q.foto, { ...q.ritaglio, zoom: 1 });
+      if (c.etichette) { const e = R(Cal.mesi[m - 1], tip.secondario, col.secondario); scrivi(e, e.xIn(r.x, r.w, al), r.y1 + 4.2 * s); }
+    }
+    const st = { ...tip.mese, corpo: tip.mese.corpo * 1.5 }; let rA = R(String(p.anno), st, col.inchiostro);
+    if (rA.larghezza > w) rA = R(String(p.anno), st, col.inchiostro, st.corpo * s * w / rA.larghezza);
+    const base = y0 + h + 22 * s + rA.altezzaMaiuscole; scrivi(rA, rA.xIn(x0, w, al), base);
+    let rT = R(p.titolo || " ", tip.anno, col.accento); if (rT.larghezza > w) rT = R(p.titolo, tip.anno, col.accento, rT.corpo * w / rT.larghezza);
+    // Se il titolo toccherebbe le cifre che scendono sotto la riga (il 7 di Cormorant), va appena più in basso.
+    const xA = rA.xIn(x0, w, al), xT = rT.xIn(x0, w, al); let bT = base + 12 * s + rT.altezzaMaiuscole;
+    if (rT.tocca(xT, bT, rA, xA, base)) bT = rA.ingombro(xA, base).y1 + 4 * s + rT.altezzaMaiuscole;
+    scrivi(rT, xT, bT);
+  }
+
   function titolo(x, y, w, al) {
-    const B = comp.layout === "B", nome = Cal.mesi[p.mese - 1], anno = String(p.anno), cM = tip.mese.corpo * s * (B ? .66 : 1);
+    const B = comp.layout === "B", nome = Cal.mesi[n - 1], anno = String(p.anno), cM = tip.mese.corpo * s * (B ? .66 : 1);
     let rM = R(nome, tip.mese, col.inchiostro, cM), rA = R(anno, tip.anno, col.accento, tip.anno.corpo * s * (B ? .8 : 1)), h, sx, lt;
     if (comp.disposizioneTitolo === "affiancato") {
       const sp = 5 * s;
@@ -851,81 +919,139 @@ const PDF = (() => {
   return { crea };
 })();
 
-// La pagina: anteprima su canvas e comandi. Disegna gli stessi comandi che finiscono nel PDF.
+// La pagina: elenco dei mesi, anteprima su canvas e comandi. Disegna gli stessi comandi che finiscono nel PDF.
 if (typeof document !== "undefined") (() => {
-  const $ = id => document.getElementById(id), canvas = $("foglio"), p = progettoBase(); let img = null, vista = null, pagina = null, inCorso = false;
+  const $ = id => document.getElementById(id), canvas = $("foglio"), p = progettoBase();
+  let n = 1, vista = null, pagina = null, inCorso = false, sostituisci = false, daRifare = new Set(), timer = 0;
+  const NOMI = ["Copertina", ...Cal.mesi], mese = () => n ? p.mesi[n - 1] : null;
   for (const f of FONT_B64) Libreria.aggiungi(Uint8Array.from(atob(f), c => c.charCodeAt(0)));
   const passa = Tipo => async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new Tipo("deflate"))).arrayBuffer());
   const comprimi = passa(CompressionStream), espandi = passa(DecompressionStream);
   p.tema = TEMI[0]; for (const t of TEMI) $("stile").add(new Option(t.nome, t.id));
+  Cal.mesi.forEach((m, i) => $("principale").add(new Option(m, i + 1))); $("titolo").value = p.titolo;
 
+  // ---- Disegno ----
   const tracciati = new WeakMap();
   function tracciato(ist, g) {
     if (!tracciati.has(ist)) tracciati.set(ist, new Map()); const m = tracciati.get(ist);
     if (!m.has(g)) { const q = new Path2D(); for (const c of ist.glifo(g).contorni) { Font.percorri(c, (x, y) => q.moveTo(x, y), (x, y) => q.lineTo(x, y), (a, b, x, y) => q.quadraticCurveTo(a, b, x, y)); q.closePath(); } m.set(g, q); }
     return m.get(g);
   }
-  function ridisegna() {
-    pagina = disegnaPagina(p); const d = devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight, g = pagina.geometria, A = g.conAbbondanza, c = canvas.getContext("2d");
-    canvas.width = Math.round(W * d); canvas.height = Math.round(H * d);
-    const k = Math.max(.1, Math.min((W - 48) / A.w, (H - 48) / A.h)); vista = { k, x: (W - A.w * k) / 2 - A.x * k, y: (H - A.h * k) / 2 - A.y * k };
-    c.setTransform(k * d, 0, 0, k * d, vista.x * d, vista.y * d); c.imageSmoothingQuality = "high";
+  function dipingi(cv, pg, margine, guide) {
+    const d = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight, g = pg.geometria, A = guide === null ? g.finita : g.conAbbondanza, c = cv.getContext("2d");
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+    const k = Math.max(.01, Math.min((W - margine) / A.w, (H - margine) / A.h)), v = { k, x: (W - A.w * k) / 2 - A.x * k, y: (H - A.h * k) / 2 - A.y * k };
+    c.setTransform(k * d, 0, 0, k * d, v.x * d, v.y * d); c.imageSmoothingQuality = "high";
     const ritaglia = r => { c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip(); };
     c.save(); ritaglia(A);
-    for (const q of pagina.comandi) {
+    for (const q of pg.comandi) {
       if (q.t === "rett") { c.fillStyle = q.c; c.fillRect(q.r.x, q.r.y, q.r.w, q.r.h); }
       else if (q.t === "linea") { c.strokeStyle = q.c; c.lineWidth = q.w; c.beginPath(); c.moveTo(q.x0, q.y0); c.lineTo(q.x1, q.y1); c.stroke(); }
       else if (q.t === "cornice") { c.strokeStyle = q.c; c.lineWidth = q.w; c.strokeRect(q.r.x, q.r.y, q.r.w, q.r.h); }
-      else if (q.t === "foto") { c.save(); ritaglia(q.area); c.drawImage(img, q.dove.x, q.dove.y, q.dove.w, q.dove.h); c.restore(); }
+      else if (q.t === "foto") { c.save(); ritaglia(q.area); c.drawImage(q.foto.anteprima, q.dove.x, q.dove.y, q.dove.w, q.dove.h); c.restore(); }
       else for (const z of q.riga.glifi) { c.save(); c.translate(q.x + z.x * q.riga.u, q.y); c.scale(q.riga.u, -q.riga.u); c.globalAlpha = q.riga.alfa; c.fillStyle = q.riga.colore; c.fill(tracciato(q.riga.ist, z.g)); c.restore(); }
     }
     c.restore();
-    if ($("guide").checked) {
+    if (guide) {
       c.fillStyle = "rgba(255,255,255,.38)"; c.beginPath(); c.rect(A.x, A.y, A.w, A.h); c.rect(0, 0, g.finita.w, g.finita.h); c.fill("evenodd");
       c.lineWidth = 1 / k; c.strokeStyle = "rgba(199,41,36,.9)"; c.strokeRect(0, 0, g.finita.w, g.finita.h);
       c.setLineDash([2, 1.2]); c.strokeStyle = "rgba(26,128,143,.9)"; c.strokeRect(g.sicura.x, g.sicura.y, g.sicura.w, g.sicura.h); c.setLineDash([]);
       c.fillStyle = "rgba(89,89,89,.16)"; c.fillRect(0, 0, g.finita.w, p.stampa.profonditaRilegatura);
     }
-    aggiornaPannello();
+    return v;
   }
+  // Ridisegna la pagina aperta; le miniature indicate si aggiornano appena c'è una pausa.
+  function ridisegna(...miniature) {
+    pagina = disegnaPagina(p, n); vista = dipingi(canvas, pagina, 48, $("guide").checked); aggiornaPannello();
+    for (const m of miniature) daRifare.add(m); clearTimeout(timer); timer = setTimeout(rifai, 120);
+  }
+  function rifai() { const m = daRifare.values().next().value; if (m === undefined) return; daRifare.delete(m); dipingi(voci[m].firstChild, disegnaPagina(p, m), 0, null); timer = setTimeout(rifai, 0); }
+  const tutto = () => ridisegna(...NOMI.keys());
+
+  // ---- Elenco delle pagine ----
+  const voci = NOMI.map((nome, i) => {
+    const b = document.createElement("button"); b.append(document.createElement("canvas"), nome); b.onclick = () => { n = i; ridisegna(); }; $("pagine").append(b);
+    if (i) {
+      b.draggable = true; b.ondragstart = e => { e.dataTransfer.setData("text/x-mese", i); e.dataTransfer.effectAllowed = "move"; };
+      b.ondragover = e => { e.preventDefault(); b.classList.add("sopra"); }; b.ondragleave = () => b.classList.remove("sopra");
+      b.ondrop = e => { e.preventDefault(); e.stopPropagation(); b.classList.remove("sopra"); const da = +e.dataTransfer.getData("text/x-mese"); if (da) scambia(da, i); else { n = i; aggiungi(e.dataTransfer.files, e.dataTransfer.files.length === 1); } };
+    }
+    return b;
+  });
+  function scambia(a, b) { if (a === b) return; const m = p.mesi; [m[a - 1], m[b - 1]] = [m[b - 1], m[a - 1]]; ridisegna(0, a, b); }
+
+  // ---- Pannello ----
   function aggiornaPannello() {
-    const f = p.foto; for (const i of ["zoom", "intera", "riempi"]) $(i).disabled = !f; if (!f) return;
-    const a = pagina.areaFoto, z0 = Math.log(Inq.minimo(a, f.pixel)), z1 = Math.log(Inq.massimo), z = Inq.limita(p.ritaglio.zoom, a, f.pixel), ppi = Math.round(Inq.ppi(a, f.pixel, z));
-    $("zoom").value = (Math.log(z) - z0) / (z1 - z0); $("percento").textContent = Math.round(z * 100) + "%";
-    const giudizio = ppi >= 300 ? "ottimo" : ppi >= 200 ? "buono per calendario da muro" : ppi >= 150 ? "accettabile da lontano" : "troppo basso", d = $("datiFoto"); d.textContent = "";
-    const n = document.createElement("span"); n.className = "nome"; n.textContent = f.nome; const q = document.createElement("span"); q.textContent = `${ppi} PPI: ${giudizio}`; if (ppi < 150) q.className = "avviso";
-    d.append(n, document.createElement("br"), `${f.pixel[0]} × ${f.pixel[1]} pixel, ${f.profilo ? "profilo colore incluso" : "nessun profilo, trattata come sRGB"}`, document.createElement("br"), q);
+    voci.forEach((b, i) => b.setAttribute("aria-current", i === n)); const con = p.mesi.filter(m => m.foto).length;
+    $("stato").textContent = `Anno ${p.anno}, A3 verticale. Foto: ${con} su 12.`;
+    $("sezCopertina").hidden = n !== 0; $("sezFoto").hidden = n === 0; $("principale").parentElement.hidden = p.collage.disposizione !== "mosaico";
+    if (!n) return;
+    const f = mese().foto, d = $("datiFoto"); $("titoloFoto").textContent = "Foto di " + NOMI[n].toLowerCase();
+    for (const i of ["zoom", "intera", "riempi", "togli"]) $(i).disabled = !f; d.textContent = f ? "" : "Nessuna foto."; $("percento").textContent = ""; if (!f) return;
+    const a = pagina.areaFoto, z0 = Math.log(Inq.minimo(a, f.pixel)), z = Inq.limita(mese().ritaglio.zoom, a, f.pixel), ppi = Math.round(Inq.ppi(a, f.pixel, z));
+    $("zoom").value = (Math.log(z) - z0) / (Math.log(Inq.massimo) - z0); $("percento").textContent = Math.round(z * 100) + "%";
+    const nome = document.createElement("span"), q = document.createElement("span"); nome.className = "nome"; nome.textContent = f.nome;
+    q.textContent = `${ppi} PPI: ${ppi >= 300 ? "ottimo" : ppi >= 200 ? "buono per calendario da muro" : ppi >= 150 ? "accettabile da lontano" : "troppo basso"}`; if (ppi < 150) q.className = "avviso";
+    d.append(nome, document.createElement("br"), `${f.pixel[0]} × ${f.pixel[1]} pixel, ${f.profilo ? "profilo colore incluso" : "nessun profilo, trattata come sRGB"}`, document.createElement("br"), q);
   }
   const dillo = (t, male = false) => { $("messaggio").textContent = t; $("messaggio").className = male ? "avviso" : ""; };
-  async function carica(file) {
-    if (!file) return;
-    try {
-      const f = await Immagini.leggi(new Uint8Array(await file.arrayBuffer()), espandi, comprimi), nuova = await createImageBitmap(file);
-      f.nome = file.name; if (img) img.close(); img = nuova; p.foto = f; p.ritaglio = { centroX: .5, centroY: .5, zoom: 1 }; dillo(""); ridisegna();
-    } catch (e) { dillo(e.message || "Non riesco a leggere questa foto.", true); }
+
+  // ---- Foto ----
+  async function apri(file) {
+    const f = await Immagini.leggi(new Uint8Array(await file.arrayBuffer()), espandi, comprimi), k = Math.min(1, 2000 / Math.max(...f.pixel));
+    f.nome = file.name; f.anteprima = await createImageBitmap(file, k < 1 ? { resizeWidth: Math.round(f.pixel[0] * k), resizeHeight: Math.round(f.pixel[1] * k), resizeQuality: "high" } : {}); return f;
   }
-  function zoom(z) { if (!p.foto) return; p.ritaglio = Inq.normalizza(pagina.areaFoto, p.foto.pixel, { ...p.ritaglio, zoom: z }); ridisegna(); }
+  // Una foto scelta per il mese aperto lo sostituisce; altrimenti si riempiono i mesi vuoti, dal mese aperto in poi.
+  async function aggiungi(lista, qui) {
+    if (inCorso || !lista.length) return; inCorso = true; const problemi = []; let fuori = 0;
+    const file = [...lista].sort((a, b) => a.name.localeCompare(b.name, "it", { numeric: true })), da = n || 1;
+    const vuoti = [...Array(12).keys()].map(i => (da - 1 + i) % 12 + 1).filter(m => !p.mesi[m - 1].foto), posti = qui && n ? [n] : vuoti;
+    for (const x of file) {
+      if (!posti.length) { fuori++; continue; }
+      dillo(`Leggo ${x.name}…`);
+      try { const f = await apri(x), m = posti.shift(); p.mesi[m - 1].foto?.anteprima.close(); p.mesi[m - 1] = { foto: f, ritaglio: { centroX: .5, centroY: .5, zoom: 1 } }; ridisegna(0, m); }
+      catch (e) { problemi.push(`${x.name}: ${e.message || "non riesco a leggerla."}`); }
+    }
+    if (fuori) problemi.push(fuori === 1 ? "Una foto è rimasta fuori: non ci sono altri mesi vuoti." : `${fuori} foto sono rimaste fuori: non ci sono altri mesi vuoti.`);
+    dillo(problemi.join(" "), true); inCorso = false;
+  }
+  function zoom(z) { const m = mese(); if (!m?.foto) return; m.ritaglio = Inq.normalizza(pagina.areaFoto, m.foto.pixel, { ...m.ritaglio, zoom: z }); ridisegna(0, n); }
+
+  // ---- PDF ----
+  const pdf = (elenco, segni) => PDF.crea(elenco.map(i => disegnaPagina(p, i)), { titolo: p.titolo, segni, comprimi });
   async function esporta() {
-    if (inCorso) return; inCorso = true; $("esporta").disabled = true; dillo("Preparo il PDF…");
+    if (inCorso) return; inCorso = true; $("esporta").disabled = true; dillo("Preparo il PDF…"); await new Promise(r => setTimeout(r, 30));
     try {
-      const b = await PDF.crea([disegnaPagina(p)], { titolo: "Gennaio 2027", segni: $("segni").checked, comprimi }), u = URL.createObjectURL(new Blob([b], { type: "application/pdf" })), a = document.createElement("a");
-      a.href = u; a.download = `Gennaio 2027 - ${p.tema.nome}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); dillo(p.foto ? "PDF esportato." : "PDF esportato, ma senza foto.");
+      const una = $("cosa").value === "una", elenco = una ? [n] : [...NOMI.keys()].filter(i => i || p.copertina), b = await pdf(elenco, $("segni").checked);
+      const u = URL.createObjectURL(new Blob([b], { type: "application/pdf" })), a = document.createElement("a");
+      a.href = u; a.download = (una ? `${NOMI[n]} ${p.anno}` : p.titolo || `Calendario ${p.anno}`).replace(/[\\/:*?"<>|]/g, "-") + ".pdf"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4);
+      const senza = Cal.mesi.filter((_, i) => !p.mesi[i].foto && (elenco.includes(i + 1) || elenco.includes(0)));
+      dillo(senza.length ? `PDF esportato, ma mancano le foto di: ${senza.join(", ").toLowerCase()}.` : `PDF esportato: ${elenco.length === 1 ? "una pagina" : elenco.length + " pagine"}.`, senza.length > 0);
     } catch (e) { dillo("Esportazione non riuscita: " + e.message, true); }
     inCorso = false; $("esporta").disabled = false;
   }
-  $("stile").onchange = e => { p.tema = TEMI.find(t => t.id === e.target.value); ridisegna(); if (p.foto) zoom(p.ritaglio.zoom); };
-  $("guide").onchange = ridisegna; $("scegli").onclick = () => $("file").click(); $("file").onchange = e => { carica(e.target.files[0]); e.target.value = ""; };
-  $("zoom").oninput = e => { const z0 = Math.log(Inq.minimo(pagina.areaFoto, p.foto.pixel)); zoom(Math.exp(z0 + e.target.value * (Math.log(Inq.massimo) - z0))); };
+
+  // ---- Comandi ----
+  $("stile").onchange = e => { p.tema = TEMI.find(t => t.id === e.target.value); tutto(); };
+  $("titolo").oninput = e => { p.titolo = e.target.value; ridisegna(0); }; $("guide").onchange = () => ridisegna();
+  $("includi").onchange = e => { p.copertina = e.target.checked; }; $("collage").onchange = e => { p.collage.disposizione = e.target.value; ridisegna(0); };
+  $("principale").onchange = e => { p.collage.mesePrincipale = +e.target.value; ridisegna(0); }; $("etichette").onchange = e => { p.collage.etichette = e.target.checked; ridisegna(0); };
+  $("scegli").onclick = () => { sostituisci = false; $("file").multiple = true; $("file").click(); }; $("sostituisci").onclick = () => { sostituisci = true; $("file").multiple = false; $("file").click(); };
+  $("file").onchange = e => { aggiungi([...e.target.files], sostituisci); e.target.value = ""; };
+  $("togli").onclick = () => { mese().foto?.anteprima.close(); mese().foto = null; ridisegna(0, n); };
+  $("zoom").oninput = e => { const z0 = Math.log(Inq.minimo(pagina.areaFoto, mese().foto.pixel)); zoom(Math.exp(z0 + e.target.value * (Math.log(Inq.massimo) - z0))); };
   $("intera").onclick = () => zoom(0); $("riempi").onclick = () => zoom(1); $("esporta").onclick = esporta;
-  addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); carica(e.dataTransfer.files[0]); });
-  canvas.onpointerdown = e => { if (p.foto) canvas.setPointerCapture(e.pointerId); };
+  addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); aggiungi(e.dataTransfer.files, e.dataTransfer.files.length === 1); });
+  canvas.onpointerdown = e => { if (mese()?.foto) canvas.setPointerCapture(e.pointerId); };
   canvas.onpointermove = e => {
-    if (!p.foto || !canvas.hasPointerCapture(e.pointerId)) return; const a = pagina.areaFoto, q = Inq.rettangolo(a, p.foto.pixel, p.ritaglio), n = Inq.normalizza(a, p.foto.pixel, p.ritaglio);
-    n.centroX -= e.movementX / vista.k / q.w; n.centroY -= e.movementY / vista.k / q.h; p.ritaglio = Inq.normalizza(a, p.foto.pixel, n); ridisegna();
+    const m = mese(); if (!m?.foto || !canvas.hasPointerCapture(e.pointerId)) return; const a = pagina.areaFoto, q = Inq.rettangolo(a, m.foto.pixel, m.ritaglio), r = Inq.normalizza(a, m.foto.pixel, m.ritaglio);
+    r.centroX -= e.movementX / vista.k / q.w; r.centroY -= e.movementY / vista.k / q.h; m.ritaglio = Inq.normalizza(a, m.foto.pixel, r); ridisegna(0, n);
   };
-  canvas.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(p.ritaglio.zoom * Math.exp(-e.deltaY * .0025)); }, { passive: false });
-  new ResizeObserver(ridisegna).observe($("tela"));
-  window.prova = { carica, pdf: segni => PDF.crea([disegnaPagina(p)], { titolo: "Gennaio 2027", segni, comprimi }), p }; // usato dalle verifiche
+  canvas.addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); if (mese()?.foto) zoom(mese().ritaglio.zoom * Math.exp(-e.deltaY * .0025)); }, { passive: false });
+  // Il lavoro non si salva ancora: prima di chiudere si chiede conferma.
+  addEventListener("beforeunload", e => { if (p.mesi.some(m => m.foto)) e.preventDefault(); });
+  new ResizeObserver(() => ridisegna()).observe($("tela")); tutto();
+  window.prova = { p, aggiungi, scambia, pdf, tutto, vai: i => { n = i; ridisegna(); } }; // usato dalle verifiche
 })();
 </script>
 </body>

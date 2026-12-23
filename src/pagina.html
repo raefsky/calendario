@@ -7,25 +7,37 @@
 <style>/*STILE*/</style>
 </head>
 <body>
+<nav id="pagine" aria-label="Pagine del calendario"></nav>
 <main id="tela"><canvas id="foglio" aria-label="Anteprima della pagina"></canvas></main>
 <aside>
   <h1>Calendario d'Autore</h1>
-  <p>Prototipo: gennaio 2027, A3 verticale</p>
-  <section><h2>Pagina</h2>
+  <p id="stato"></p>
+  <section><h2>Calendario</h2>
     <div class="riga"><label for="stile">Stile</label><select id="stile"></select></div>
+    <div class="riga"><label for="titolo">Titolo</label><input type="text" id="titolo" maxlength="80"></div>
     <div class="riga"><label><input type="checkbox" id="guide" checked> Guide di stampa</label></div>
+    <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
+    <button class="pieno" id="scegli">Aggiungi foto…</button>
+    <p>Le foto riempiono i mesi vuoti in ordine di nome. Puoi anche trascinarle sulla pagina.</p>
   </section>
-  <section><h2>Foto</h2>
-    <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
-    <button class="pieno" id="scegli">Scegli una foto…</button>
-    <p id="datiFoto">JPEG o PNG. Puoi anche trascinarla sulla pagina.</p>
-    <div class="riga"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0" max="1" step="any" disabled><span id="percento"></span></div>
-    <div class="riga"><button id="intera" disabled>Foto intera</button><button id="riempi" disabled>Riempi l'area</button></div>
+  <section id="sezCopertina"><h2>Copertina</h2>
+    <div class="riga"><label><input type="checkbox" id="includi" checked> Includi nel calendario</label></div>
+    <div class="riga"><label for="collage">Foto</label><select id="collage"><option value="griglia">Griglia</option><option value="mosaico">Mosaico, un mese in evidenza</option></select></div>
+    <div class="riga"><label for="principale">In evidenza</label><select id="principale"></select></div>
+    <div class="riga"><label><input type="checkbox" id="etichette" checked> Nome del mese sotto le foto</label></div>
+  </section>
+  <section id="sezFoto"><h2 id="titoloFoto">Foto</h2>
+    <p id="datiFoto"></p>
+    <div class="riga"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0" max="1" step="any"><span id="percento"></span></div>
+    <div class="riga"><button id="intera">Foto intera</button><button id="riempi">Riempi l'area</button></div>
+    <div class="riga"><button id="sostituisci">Scegli la foto…</button><button id="togli">Togli</button></div>
+    <p>Trascina la foto per inquadrarla. Per scambiare due mesi, trascina uno sull'altro nell'elenco a sinistra.</p>
   </section>
   <section><h2>Stampa</h2>
+    <div class="riga"><label for="cosa">Pagine</label><select id="cosa"><option value="tutte">Tutto il calendario</option><option value="una">Solo questa pagina</option></select></div>
     <div class="riga"><label><input type="checkbox" id="segni"> Segni di taglio</label></div>
     <button class="pieno" id="esporta">Esporta il PDF</button>
-    <p>RGB, abbondanza di 3 mm. La foto entra nel PDF senza essere ricompressa.</p>
+    <p>A3 verticale, RGB, abbondanza di 3 mm. Le foto entrano nel PDF senza essere ricompresse.</p>
   </section>
   <p id="messaggio" role="status"></p>
 </aside>
