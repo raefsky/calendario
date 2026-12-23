@@ -12,9 +12,21 @@
 <aside>
   <h1>Calendario d'Autore</h1>
   <p id="stato"></p>
+  <section><h2>Progetto</h2>
+    <p id="file-progetto"></p>
+    <div class="riga"><button id="nuovo">Nuovo</button><button id="apri">Apri…</button><button id="salva">Salva</button><button id="salvaNome">Salva con nome…</button></div>
+    <input type="file" id="sceltaProgetto" accept=".zip,application/zip" hidden>
+    <p id="nota-memoria">Alla riapertura ritrovi il lavoro com'era. Salvalo in un file per conservarlo o portarlo sul Mac.</p>
+  </section>
   <section><h2>Calendario</h2>
     <div class="riga"><label for="stile">Stile</label><select id="stile"></select></div>
+    <div class="riga" id="stileProprio"><span></span><button id="comeGli">Usa quello del calendario</button></div>
+    <div class="riga"><label for="anno">Anno</label><input type="number" id="anno" min="1990" max="2100" step="1"></div>
+    <div class="riga"><label for="formato">Formato</label><select id="formato"></select></div>
     <div class="riga"><label for="titolo">Titolo</label><input type="text" id="titolo" maxlength="80"></div>
+    <div class="riga"><label><input type="checkbox" id="settimane"> Numero delle settimane</label></div>
+    <div class="riga"><label><input type="checkbox" id="lune"> Fasi lunari</label></div>
+    <div class="riga"><label><input type="checkbox" id="stagioni"> Equinozi e solstizi</label></div>
     <div class="riga"><label><input type="checkbox" id="guide" checked> Guide di stampa</label></div>
     <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
     <button class="pieno" id="scegli">Aggiungi foto…</button>
@@ -31,13 +43,14 @@
     <div class="riga"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0" max="1" step="any"><span id="percento"></span></div>
     <div class="riga"><button id="intera">Foto intera</button><button id="riempi">Riempi l'area</button></div>
     <div class="riga"><button id="sostituisci">Scegli la foto…</button><button id="togli">Togli</button></div>
+    <div class="riga"><label for="didascalia">Didascalia</label><input type="text" id="didascalia" maxlength="120"></div>
     <p>Trascina la foto per inquadrarla. Per scambiare due mesi, trascina uno sull'altro nell'elenco a sinistra.</p>
   </section>
   <section><h2>Stampa</h2>
     <div class="riga"><label for="cosa">Pagine</label><select id="cosa"><option value="tutte">Tutto il calendario</option><option value="una">Solo questa pagina</option></select></div>
     <div class="riga"><label><input type="checkbox" id="segni"> Segni di taglio</label></div>
     <button class="pieno" id="esporta">Esporta il PDF</button>
-    <p>A3 verticale, RGB, abbondanza di 3 mm. Le foto entrano nel PDF senza essere ricompresse.</p>
+    <p id="datiStampa"></p><p>Le foto entrano nel PDF senza essere ricompresse.</p>
   </section>
   <p id="messaggio" role="status"></p>
 </aside>

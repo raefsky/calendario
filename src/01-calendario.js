@@ -32,15 +32,18 @@ const Cal = (() => {
     const t = h + l - 7 * m + 114;
     return numero(anno, div(t, 31), t % 31 + 1);
   }
-  function festivita(anno) {
+  function festivita(anno, patrono) {
     const p = pasqua(anno), f = (m, g, nome) => ({ n: numero(anno, m, g), nome });
+    const p1 = patrono?.attivo && patrono.giorno <= giorniNelMese(anno, patrono.mese) ? [f(patrono.mese, patrono.giorno, patrono.nome)] : [];
     return [f(1, 1, "Capodanno"), f(1, 6, "Epifania"), { n: p, nome: "Pasqua" }, { n: p + 1, nome: "Lunedì dell'Angelo" },
       f(4, 25, "Festa della Liberazione"), f(5, 1, "Festa del Lavoro"), f(6, 2, "Festa della Repubblica"), f(8, 15, "Ferragosto"),
-      f(11, 1, "Ognissanti"), f(12, 8, "Immacolata Concezione"), f(12, 25, "Natale"), f(12, 26, "Santo Stefano")]
+      f(11, 1, "Ognissanti"), f(12, 8, "Immacolata Concezione"), f(12, 25, "Natale"), f(12, 26, "Santo Stefano"), ...p1]
       .map(x => ({ ...data(x.n), nome: x.nome })).sort((x, y) => x.n - y.n);
   }
-  function griglia(anno, mese) {
-    const fest = new Set([anno - 1, anno, anno + 1].flatMap(festivita).map(f => f.n));
+  // opzioni: come nel progetto del Mac (patrono, paesiEsteri).
+  function griglia(anno, mese, opzioni = {}) {
+    const fest = new Set([anno - 1, anno, anno + 1].flatMap(a => festivita(a, opzioni.patrono)).map(f => f.n));
+    const paesi = Object.keys(Estere.sigle).filter(p => (opzioni.paesiEsteri || []).includes(p));
     const primo = numero(anno, mese, 1), ultimo = primo + giorniNelMese(anno, mese) - 1;
     const inizio = primo - (giornoSettimana(primo) - 1), fine = ultimo + 7 - giornoSettimana(ultimo);
     const righe = [];
@@ -48,11 +51,11 @@ const Cal = (() => {
       const caselle = [];
       for (let c = 0; c < 7; c++) {
         const d = data(n + c);
-        caselle.push({ ...d, delMese: d.mese === mese && d.anno === anno, festivo: c === 6 || fest.has(d.n) });
+        caselle.push({ ...d, delMese: d.mese === mese && d.anno === anno, festivo: c === 6 || fest.has(d.n), estere: paesi.filter(p => Estere.giorni(p, d.anno).has(d.n)).map(p => Estere.sigle[p]) });
       }
       righe.push({ caselle, settimana: settimanaISO(n).settimana });
     }
-    return { anno, mese, righe, festivita: festivita(anno).filter(f => f.mese === mese) };
+    return { anno, mese, righe, festivita: festivita(anno, opzioni.patrono).filter(f => f.mese === mese) };
   }
   const mesi = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
   return { numero, data, giornoSettimana, settimanaISO, pasqua, festivita, griglia, giorniNelMese, mesi,

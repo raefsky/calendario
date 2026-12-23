@@ -81,6 +81,13 @@ const PDF = (() => {
         if (c.t === "rett") out.push(colore(c.c, "sc"), box(c.r), "f");
         else if (c.t === "linea") out.push(colore(c.c, "SC"), M(c.w) + " w", `${X(c.x0)} ${Y(c.y0)} m ${X(c.x1)} ${Y(c.y1)} l S`);
         else if (c.t === "cornice") out.push(colore(c.c, "SC"), M(c.w) + " w", box(c.r), "S");
+        else if (c.t === "luna") {
+          // Nuova: disco pieno; piena: cerchio; quarti: cerchio con metà piena (destra il primo, sinistra l'ultimo).
+          const x = e + (c.r.x + c.r.w / 2) * K, y = e + FH - (c.r.y + c.r.h / 2) * K, arco = (r, da) => { const q = r * .5522847498, P = (a, b) => { for (let i = 0; i < da; i++) [a, b] = [b, -a]; return N(x + a) + " " + N(y + b); }; return `${P(q, r)} ${P(r, q)} ${P(r, 0)} c`; };
+          const r = c.r.w / 2 * K, giro = r => `${N(x)} ${N(y + r)} m ${[0, 1, 2, 3].map(i => arco(r, i)).join(" ")} h`;
+          if (c.fase) out.push(colore(c.c, "SC"), M(c.w) + " w", giro(r - c.w * K / 2), "S");
+          if (c.fase !== 2) out.push(colore(c.c, "sc"), c.fase === 0 ? giro(r) : c.fase === 1 ? `${N(x)} ${N(y + r)} m ${arco(r, 0)} ${arco(r, 1)} h` : `${N(x)} ${N(y - r)} m ${arco(r, 2)} ${arco(r, 3)} h`, "f");
+        }
         else if (c.t === "foto") {
           if (!foto.has(c.foto)) foto.set(c.foto, nuovo()); const id = foto.get(c.foto), d = c.dove; ux.add(id);
           out.push("q", box(c.area), "W n", `${M(d.w)} 0 0 ${M(d.h)} ${X(d.x)} ${Y(d.y1)} cm`, ORIENT[c.foto.orientamento].join(" ") + " cm", `/Im${id} Do`, "Q");

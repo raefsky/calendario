@@ -10,11 +10,11 @@ h1 { font-size: 15px; font-weight: 600; margin: 0; }
 h2 { font-size: 12px; font-weight: 600; margin: 0 0 8px; padding-top: 14px; border-top: 1px solid var(--linea); }
 section { margin-top: 16px; }
 p { margin: 4px 0; color: var(--lieve); }
-.riga { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+.riga { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 7px 0; }
 .riga > label[for]:not(.lungo) { width: 62px; flex: none; color: var(--lieve); }
 select, button { font: inherit; color: inherit; background: var(--campo); border: 1px solid var(--linea); border-radius: 2px; padding: 4px 8px; min-height: 28px; }
-select, input[type=range], input[type=text] { flex: 1; min-width: 0; }
-input[type=text] { font: inherit; color: inherit; background: var(--campo); border: 1px solid var(--linea); border-radius: 2px; padding: 4px 8px; min-height: 28px; }
+select, input[type=range], input:is([type=text], [type=number]) { flex: 1; min-width: 0; }
+input:is([type=text], [type=number]) { font: inherit; color: inherit; background: var(--campo); border: 1px solid var(--linea); border-radius: 2px; padding: 4px 8px; min-height: 28px; }
 input { accent-color: #808080; }
 button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--lieve); } button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 2px solid var(--lieve); outline-offset: 1px; }

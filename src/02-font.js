@@ -303,7 +303,7 @@ const Font = (() => {
       const gl = [...testo].map(c => ({ g: this.f.glifo(c.codePointAt(0)), t: c }));
       // Spazio di mezzo em assente nel font: il Mac lo prende da un font di sistema. Stessa larghezza (misurata).
       for (const e of gl) if (e.t === "\u2002" && !e.g) { e.g = this.f.glifo(32); e.largo = this.f.upem * (this.f.famiglia === "Fraunces" ? .5 : .278); }
-      this.sostituisci(gl, ["rvrn", "rclt", ...(tracking ? [] : ["liga", "clig"]), ...funzioni]);
+      this.sostituisci(gl, ["rvrn", "rclt", "liga", "clig", ...funzioni]);
       const k = tracking / 1000 * this.f.upem; let x = 0;
       gl.forEach((e, i) => { e.x = x; e.adv = e.largo ?? this.glifo(e.g).adv; x += e.adv + k + (tracking && i + 1 < gl.length ? this.crenatura(e.g, gl[i + 1].g) : 0); });
       return { glifi: gl, larghezza: gl.length ? x - k : 0 };

@@ -4,34 +4,54 @@ const Immagini = (() => {
   const unisci = l => { const r = new Uint8Array(l.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of l) { r.set(x, o); o += x.length; } return r; };
 
   function jpeg(b) {
-    const v = new DataView(b.buffer, b.byteOffset, b.byteLength), icc = []; let p = 2, f = null, orientamento = 1;
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength), icc = []; let p = 2, f = null, orientamento = 1, srgb = false;
     while (p + 4 <= b.length) {
       if (b[p] !== 0xff) throw new Error("Il file JPEG è danneggiato.");
       const m = b[p + 1]; if (m === 0xff) { p++; continue; } if (m === 0xda) break;
       const n = v.getUint16(p + 2), d = p + 4;
       if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) f = { bit: b[d], h: v.getUint16(d + 1), w: v.getUint16(d + 3), canali: b[d + 5] };
       if (m === 0xe2 && testo(b, d, 11) === "ICC_PROFILE") icc[b[d + 12]] = b.subarray(d + 14, p + 2 + n);
-      if (m === 0xe1 && testo(b, d, 4) === "Exif") orientamento = exif(b, d + 6, p + 2 + n) || orientamento;
+      if (m === 0xe1 && testo(b, d, 4) === "Exif") { const x = exif(b, d + 6, p + 2 + n); orientamento = x.orientamento || orientamento; srgb ||= x.srgb; }
       p += 2 + n;
     }
     if (!f) throw new Error("Il file JPEG è danneggiato.");
     if (f.canali === 4) throw new Error("Questa foto è in CMYK: qui servono foto RGB o in scala di grigi.");
     const g = orientamento >= 5, pezzi = icc.filter(Boolean);
-    return { tipo: "jpeg", dati: b, larghezza: f.w, altezza: f.h, bit: f.bit, canali: f.canali, orientamento, pixel: g ? [f.h, f.w] : [f.w, f.h], profilo: pezzi.length ? { dati: unisci(pezzi), compresso: false } : null };
+    return { nomeProfilo: pezzi.length ? nomeProfilo(unisci(pezzi)) : srgb ? "sRGB IEC61966-2.1" : null, tipo: "jpeg", dati: b, larghezza: f.w, altezza: f.h, bit: f.bit, canali: f.canali, orientamento, pixel: g ? [f.h, f.w] : [f.w, f.h], profilo: pezzi.length ? { dati: unisci(pezzi), compresso: false } : null };
   }
+  // Nome del profilo ICC (etichetta «desc», nelle due forme in uso).
+  function nomeProfilo(b) {
+    try {
+      const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+      for (let i = 0; i < v.getUint32(128); i++) {
+        const t = 132 + i * 12; if (testo(b, t, 4) !== "desc") continue; const o = v.getUint32(t + 4);
+        if (testo(b, o, 4) === "desc") return testo(b, o + 12, v.getUint32(o + 8) - 1);
+        let s = ""; for (let k = 0, q = o + v.getUint32(o + 24); k < v.getUint32(o + 20); k += 2) s += String.fromCharCode(v.getUint16(q + k)); return s;
+      }
+    } catch { /* profilo insolito: resta un nome generico */ }
+    return "Profilo incorporato";
+  }
+  // Dai dati EXIF servono solo l'orientamento e l'indicazione «spazio colore sRGB».
   function exif(b, o, fine) {
-    const v = new DataView(b.buffer, b.byteOffset, b.byteLength), le = b[o] === 0x49, i = o + v.getUint32(o + 4, le);
-    if (i + 2 > fine) return 0;
-    for (let k = 0; k < v.getUint16(i, le); k++) { const e = i + 2 + k * 12; if (e + 12 > fine) return 0; if (v.getUint16(e, le) === 0x112) { const x = v.getUint16(e + 8, le); return x >= 1 && x <= 8 ? x : 1; } }
-    return 0;
+    const r = {}; if (o + 8 > fine) return r;
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength), le = b[o] === 0x49;
+    const elenco = i => {
+      if (i + 2 > fine) return;
+      for (let k = 0; k < v.getUint16(i, le); k++) {
+        const e = i + 2 + k * 12; if (e + 12 > fine) return; const x = v.getUint16(e + 8, le);
+        switch (v.getUint16(e, le)) { case 0x112: r.orientamento = x >= 1 && x <= 8 ? x : 1; break; case 0xa001: r.srgb = x === 1; break; case 0x8769: if (i === primo) elenco(o + v.getUint32(e + 8, le)); }
+      }
+    };
+    const primo = o + v.getUint32(o + 4, le); elenco(primo); return r;
   }
 
   async function png(b, espandi, comprimi) {
-    const v = new DataView(b.buffer, b.byteOffset, b.byteLength), idat = []; let p = 8, h = null, profilo = null, tavolozza = null, trasparenza = false;
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength), idat = []; let p = 8, h = null, profilo = null, tavolozza = null, trasparenza = false, srgb = false;
     while (p + 8 <= b.length) {
       const n = v.getUint32(p), t = testo(b, p + 4, 4), d = p + 8;
       if (t === "IHDR") h = { w: v.getUint32(d), h: v.getUint32(d + 4), bit: b[d + 8], tipo: b[d + 9], intreccio: b[d + 12] };
       if (t === "PLTE") tavolozza = b.subarray(d, d + n);
+      if (t === "sRGB") srgb = true;
       if (t === "tRNS") trasparenza = true;
       if (t === "iCCP") { let z = d; while (b[z]) z++; profilo = { dati: b.subarray(z + 2, d + n), compresso: true }; }
       if (t === "IDAT") idat.push(b.subarray(d, d + n));
@@ -41,7 +61,7 @@ const Immagini = (() => {
     if (!h || !idat.length) throw new Error("Il file PNG è danneggiato.");
     if (h.intreccio) throw new Error("Questo PNG è «interlacciato»: salvalo di nuovo come PNG normale o JPEG.");
     if (trasparenza) throw new Error("Questo PNG usa una trasparenza non ancora gestita: salvalo come PNG RGB o JPEG.");
-    const base = { tipo: "png", larghezza: h.w, altezza: h.h, bit: h.bit, orientamento: 1, pixel: [h.w, h.h], profilo };
+    const base = { tipo: "png", larghezza: h.w, altezza: h.h, bit: h.bit, orientamento: 1, pixel: [h.w, h.h], profilo, nomeProfilo: profilo ? nomeProfilo(espandi ? await espandi(profilo.dati) : new Uint8Array()) : srgb ? "sRGB IEC61966-2.1" : null };
     const dati = unisci(idat);
     if (h.tipo === 2 || h.tipo === 0) return { ...base, canali: h.tipo === 2 ? 3 : 1, dati };
     if (h.tipo === 3) return { ...base, canali: 3, indici: true, tavolozza, dati };

@@ -8,7 +8,7 @@ const Libreria = {
   aggiungi(bytes) { this.caratteri.push(new Font.Carattere(bytes)); },
   istanza(st, corpo) {
     const fam = this.caratteri.filter(c => c.famiglia === st.famiglia);
-    if (!fam.length) throw new Error("Font non trovato: " + st.famiglia);
+    if (!fam.length) return this.istanza({ ...st, famiglia: "EB Garamond" }, corpo);
     let c = fam.filter(x => x.corsivo === !!st.corsivo); if (!c.length) c = fam;
     const peso = st.peso ?? 400, v = c.find(x => x.assi.length);
     if (v) return v.istanza({ opsz: corpo, wght: peso, ...(st.assi || {}) });
@@ -78,12 +78,28 @@ const Inq = {
   ppi(a, px, z) { return 25.4 / this.scala(a, px, z); }
 };
 
-const progettoBase = () => ({
-  anno: 2027, titolo: "Calendario 2027", formato: "a3Verticale", mostraSettimane: true, tema: null, copertina: true,
-  stampa: { abbondanza: 3, areaSicura: 10, rilegatura: "alto", profonditaRilegatura: 18 },
-  collage: { disposizione: "griglia", mesePrincipale: 1, spazio: 3, etichette: true },
-  mesi: Array.from({ length: 12 }, () => ({ foto: null, ritaglio: { centroX: .5, centroY: .5, zoom: 1 } }))
-});
+// Il progetto è lo stesso oggetto che la versione Mac salva in manifest.json: qui si legge e si modifica senza convertirlo.
+const Progetto = {
+  schema: 1,
+  nuovo(temi) {
+    const id = () => { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + x.toString(16).padStart(2, "0")).join("").toUpperCase(); };
+    const pagina = tipo => ({ id: id(), tipo, didascalia: "", inclusa: true, foto: [{ ritaglio: { centroX: .5, centroY: .5, zoom: 1 } }] });
+    return {
+      schemaVersion: 1, titolo: "Calendario 2027", anno: 2027, formato: "a3Verticale",
+      stampa: { abbondanza: 3, areaSicura: 10, rilegatura: "alto", profonditaRilegatura: 18, foroAppendino: true, diametroForo: 8 },
+      calendario: { patrono: { attivo: false, mese: 6, giorno: 29, nome: "Santi Pietro e Paolo" }, paesiEsteri: [], fasiLunari: false, equinoziSolstizi: false },
+      mostraSettimane: true, giorniAdiacenti: "attenua", crediti: "", soglie: { ottimo: 300, buono: 200, accettabile: 150 },
+      opzioniCollage: { disposizione: "griglia", mesePrincipale: 1, spazio: 3, etichette: true },
+      temaGlobale: temi[0].id, temi: JSON.parse(JSON.stringify(temi)), pagine: [pagina({ copertina: {} }), ...Array.from({ length: 12 }, (_, i) => pagina({ mese: { _0: i + 1 } }))]
+    };
+  },
+  // Pagina n: 0 = copertina, 1…12 = mesi.
+  pagina(p, n) { return p.pagine.find(x => n ? x.tipo.mese?._0 === n : x.tipo.copertina); },
+  foto(p, n) { return this.pagina(p, n).foto[0]; },
+  tema(p, pg) { return p.temi.find(t => t.id === pg.temaID) || p.temi.find(t => t.id === p.temaGlobale) || p.temi[0]; },
+  collage(p) { return p.opzioniCollage ??= { disposizione: "griglia", mesePrincipale: 1, spazio: 3, etichette: true }; },
+  immagini(p) { return p.pagine.flatMap(x => [...x.foto, ...(x.sfondo ? [x.sfondo] : [])]).filter(f => f.hash); }
+};
 
 // Collage della copertina: per ogni mese il rettangolo della sua foto.
 function celleCollage(a, c, orizzontale, spazio, etichetta) {
@@ -96,16 +112,16 @@ function celleCollage(a, c, orizzontale, spazio, etichetta) {
   return out;
 }
 
-function aree(p) {
-  const g = geometria(p), c = p.tema.composizione, s = g.scala, W = g.finita.w, H = g.finita.h, b = p.stampa.abbondanza, T = g.testo;
+function aree(p, c, layout) {
+  const g = geometria(p), s = g.scala, W = g.finita.w, H = g.finita.h, b = p.stampa.abbondanza, T = p.crediti ? Rett(g.testo.x, g.testo.y, g.testo.w, g.testo.h - 9 * g.scala) : g.testo;
   const marg = Math.max(c.margine * s, p.stampa.areaSicura), q = Math.min(Math.max(c.proporzioneFoto, .3), .85);
-  if (c.layout === "A") {
+  if (layout === "A") {
     const alto = Math.max(marg, T.y), sx = Math.max(marg, T.x);
     const foto = c.fotoAlVivo ? Rett(-b, -b, W + 2 * b, H * q + b) : Rett(sx, alto, W - sx - marg, H * q - alto);
     const y0 = foto.y1 + 13 * s;
     return { foto, blocco: Rett(sx, y0, Math.min(W - marg, T.x1) - sx, Math.min(H - marg, T.y1) - y0) };
   }
-  if (c.layout === "B") {
+  if (layout === "B") {
     const o = W > H, pw = o ? W * .36 : W * .5, ph = o ? H * .55 : H * .31;
     const px = c.allineamento === "sinistra" ? marg : c.allineamento === "centro" ? (W - pw) / 2 : W - marg - pw;
     const pannello = Rett(px, H - marg - ph, pw, ph);
@@ -118,9 +134,11 @@ function aree(p) {
   return { foto, blocco: Rett(x0, alto, x1 - x0, Math.min(H - marg, T.y1) - alto) };
 }
 
-// Disegna la pagina n (0 = copertina, 1…12 = mesi). Restituisce { comandi, registro, geometria, areaFoto }.
-function disegnaPagina(p, n) {
-  const g = geometria(p), s = g.scala, { colori: col, tipografia: tip, composizione: comp } = p.tema;
+// Disegna la pagina n del progetto. `archivio` è una Map hash → foto letta da Immagini.leggi.
+// Restituisce { comandi, registro, geometria, areaFoto }.
+function disegnaPagina(p, n, archivio) {
+  const pag = Progetto.pagina(p, n), { colori: col, tipografia: tip, composizione: comp } = Progetto.tema(p, pag);
+  const g = geometria(p), s = g.scala, layout = pag.layout || comp.layout;
   const comandi = [], registro = [];
   const rett = (r, c) => comandi.push({ t: "rett", r, c });
   const linea = (x0, y0, x1, y1, pt) => comandi.push({ t: "linea", x0, y0, x1, y1, w: mm(pt), c: col.filetti });
@@ -129,17 +147,26 @@ function disegnaPagina(p, n) {
   const scrivi = (r, x, y) => { comandi.push({ t: "testo", riga: r, x, y }); registro.push({ testo: r.testo, area: r.ingombro(x, y), riga: r, x, y }); };
 
   rett(g.conAbbondanza, col.carta);
-  const fotografia = (area, foto, ritaglio) => foto ? comandi.push({ t: "foto", area, dove: Inq.rettangolo(area, foto.pixel, ritaglio), foto }) : rett(area, col.segnaposto);
-  if (n === 0) { copertina(); return { comandi, registro, geometria: g, areaFoto: null }; }
+  function fotografia(area, f, ritaglio) {
+    const foto = f?.hash && archivio.get(f.hash);
+    if (foto) return comandi.push({ t: "foto", area, dove: Inq.rettangolo(area, foto.pixel, ritaglio), foto });
+    rett(area, col.segnaposto); if (!f?.hash) return;
+    const v = interseca(area, g.finita), st = { ...tip.secondario, corsivo: false, maiuscolo: false };
+    [archivio.get(f.hash) === null ? "Formato non leggibile qui" : "Immagine mancante", f.nomeFile || ""].forEach((t, i) => { const r = R(t, st, "#9E1F1A"); comandi.push({ t: "testo", riga: r, x: r.xIn(v.x, v.w, "centro"), y: v.y + v.h / 2 + i * 4.2 * s }); });
+  }
+  const crediti = () => { if (p.crediti) { const r = R(p.crediti, tip.secondario, col.secondario); scrivi(r, r.xIn(g.testo.x, g.testo.w, comp.allineamento === "centro" ? "centro" : "sinistra"), g.testo.y1 - r.discendente); } };
+  if (pag.sfondo?.hash) fotografia(g.conAbbondanza, pag.sfondo, pag.sfondo.ritaglio);
+  if (n === 0) { copertina(); crediti(); return { comandi, registro, geometria: g, areaFoto: null }; }
 
-  const a = aree(p), gr = Cal.griglia(p.anno, n), area = interseca(a.foto, g.conAbbondanza);
-  fotografia(area, p.mesi[n - 1].foto, p.mesi[n - 1].ritaglio);
+  const a = aree(p, comp, layout), opz = p.calendario || {}, gr = Cal.griglia(p.anno, n, opz), area = interseca(a.foto, g.conAbbondanza);
+  fotografia(area, pag.foto[0], pag.foto[0]?.ritaglio);
   if (a.pannello) { rett(a.pannello, col.pannello); if (comp.ornamento === "doppioFiletto") { cornice(rientra(a.pannello, 3.2 * s), .5); cornice(rientra(a.pannello, 4.4 * s), .25); } }
 
   const all = comp.allineamento, elenco = comp.elencoFestivita ? gr.festivita.map(f => R(f.giorno + "\u2002" + f.nome, tip.secondario, col.secondario)) : [];
+  if (pag.didascalia) elenco.push(R(pag.didascalia, { ...tip.secondario, corsivo: true }, col.secondario));
   const nRighe = comp.righeFisse ? Math.max(6, gr.righe.length) : gr.righe.length;
   const colSett = w => p.mostraSettimane ? w * .075 : 0, inter = 3.6 * s;
-  if (comp.layout === "A" && all !== "centro") {
+  if (layout === "A" && all !== "centro") {
     const r = a.blocco, gw = r.w * .58, tw = r.w - gw - 12 * s, sin = all === "sinistra", tx = sin ? r.x : r.x + gw + 12 * s, al = sin ? "sinistra" : "destra";
     titolo(tx, r.y, tw, al);
     const ch = Math.max(4, Math.min(r.h / (nRighe + .85), (gw - colSett(gw)) / 7 * .78));
@@ -148,20 +175,21 @@ function disegnaPagina(p, n) {
     for (const e of elenco) { scrivi(e, e.xIn(tx, tw, al), y); y += inter; }
   } else {
     const r = a.blocco, al = all === "centro" ? "centro" : "sinistra", hT = titolo(r.x, r.y, r.w, al);
-    const hE = elenco.length ? elenco.length * inter + 3 * s : 0, gw = Math.min(r.w, comp.layout === "A" ? 168 * s : Infinity);
+    const hE = elenco.length ? elenco.length * inter + 3 * s : 0, gw = Math.min(r.w, layout === "A" ? 168 * s : Infinity);
     const gx = al === "centro" ? r.x + r.w / 2 - gw / 2 : r.x;
     const ch = Math.max(4, Math.min((r.h - hT - 10 * s - hE) / (nRighe + .85), (gw - colSett(gw)) / 7 * .78)), hG = ch * (nRighe + .85), gy = r.y1 - hE - hG;
     griglia(gx, gy, gw, ch);
     let y = gy + hG + 3 * s + inter * .6;
     for (const e of elenco) { scrivi(e, e.xIn(gx, gw, al), y); y += inter; }
   }
+  crediti();
   return { comandi, registro, geometria: g, areaFoto: area };
 
   function copertina() {
-    const T = g.testo, W = g.finita.w, H = g.finita.h, marg = Math.max(comp.margine * s, p.stampa.areaSicura), c = p.collage;
+    const T = g.testo, W = g.finita.w, H = g.finita.h, marg = Math.max(comp.margine * s, p.stampa.areaSicura), c = Progetto.collage(p);
     const x0 = Math.max(marg, T.x), y0 = Math.max(marg, T.y), w = W - marg - x0, h = (W > H ? .62 : .66) * H - y0, al = comp.allineamento === "centro" ? "centro" : "sinistra";
     for (const [m, r] of celleCollage(Rett(x0, y0, w, h), c, W > H, c.spazio * s, c.etichette ? 7 * s : 0)) {
-      const q = p.mesi[m - 1]; fotografia(r, q.foto, { ...q.ritaglio, zoom: 1 });
+      const q = Progetto.foto(p, m), pf = q?.puntoFocale; fotografia(r, q, pf?.length === 2 ? { centroX: pf[0], centroY: pf[1], zoom: 1 } : { ...q?.ritaglio, zoom: 1 });
       if (c.etichette) { const e = R(Cal.mesi[m - 1], tip.secondario, col.secondario); scrivi(e, e.xIn(r.x, r.w, al), r.y1 + 4.2 * s); }
     }
     const st = { ...tip.mese, corpo: tip.mese.corpo * 1.5 }; let rA = R(String(p.anno), st, col.inchiostro);
@@ -175,7 +203,7 @@ function disegnaPagina(p, n) {
   }
 
   function titolo(x, y, w, al) {
-    const B = comp.layout === "B", nome = Cal.mesi[n - 1], anno = String(p.anno), cM = tip.mese.corpo * s * (B ? .66 : 1);
+    const B = layout === "B", nome = Cal.mesi[n - 1], anno = String(p.anno), cM = tip.mese.corpo * s * (B ? .66 : 1);
     let rM = R(nome, tip.mese, col.inchiostro, cM), rA = R(anno, tip.anno, col.accento, tip.anno.corpo * s * (B ? .8 : 1)), h, sx, lt;
     if (comp.disposizioneTitolo === "affiancato") {
       const sp = 5 * s;
@@ -208,14 +236,34 @@ function disegnaPagina(p, n) {
     const fE = Math.min(1, (cw - pad) / Math.max(...et.map(e => R(e, tip.giorniSettimana, col.secondario).larghezza), .01));
     et.forEach((e, i) => { const r = R(e, tip.giorniSettimana, i === 6 ? col.festivo : col.secondario, tip.giorniSettimana.corpo * s * fE); scrivi(r, r.xIn(x + cs + i * cw + pad, cw - 2 * pad, aN), y + hT * .5); });
     if (comp.filettiGriglia) linea(x, y + hT * .78, x + w, y + hT * .78, .35);
+    const num = (t, st) => R(t, st, col.inchiostro, st.corpo * s * fN), astro = opz.fasiLunari || opz.equinoziSolstizi ? Astro.perGiorno(p.anno, !!opz.fasiLunari, !!opz.equinoziSolstizi) : new Map();
     const hN = R("0", tip.numeri, col.inchiostro, tip.numeri.corpo * s * fN).altezzaMaiuscole;
+    // Il simbolo della luna sta a lato del numero se c'è posto accanto al più largo, altrimenti sotto: uguale in tutta la griglia.
+    const dL = hN * .5, largo = Math.max(num("28", tip.numeriFestivi).larghezza, num("28", tip.numeri).larghezza), diLato = (aN === "centro" ? (cw - largo) / 2 - pad * .5 : cw - 1.5 * pad - largo) >= dL * 1.7;
+    const luna = (f, x, y, d) => { const r = Rett(x, y, d, d); comandi.push({ t: "luna", fase: f, r, w: mm(.4), c: col.secondario }); registro.push({ testo: Astro.nomi[f], area: r }); };
     gr.righe.forEach((riga, ri) => {
       const top = y + hT + ri * ch, base = top + (ch + hN) / 2 - ch * .08;
       if (p.mostraSettimane) scrivi(R(String(riga.settimana), tip.settimane, col.secondario), x, base);
       riga.caselle.forEach((c, ci) => {
+        if (!c.delMese && p.giorniAdiacenti === "nascondi") return;
         const st = c.delMese && c.festivo ? tip.numeriFestivi : tip.numeri;
-        const r = R(String(c.giorno), st, !c.delMese ? col.secondario : c.festivo ? col.festivo : col.inchiostro, st.corpo * s * fN, c.delMese ? 1 : .42);
-        scrivi(r, r.xIn(x + cs + ci * cw + pad, cw - 2 * pad, aN), base);
+        const r = R(String(c.giorno), st, !c.delMese ? col.secondario : c.festivo ? col.festivo : col.inchiostro, st.corpo * s * fN, c.delMese || p.giorniAdiacenti === "mostra" ? 1 : .42);
+        const cx = x + cs + ci * cw, xx = r.xIn(cx + pad, cw - 2 * pad, aN); scrivi(r, xx, base); if (!c.delMese) return;
+        const fen = astro.get(c.n) || [], fL = fen.find(f => f < 4), fS = fen.find(f => f > 3), note = [...c.estere]; let sotto = false;
+        if (fL !== undefined) {
+          const dist = dL * .55, y = base - (hN + dL) / 2;
+          if (diLato && aN === "destra" && xx - (cx + pad * .5) >= dL + dist) luna(fL, xx - dist - dL, y, dL);
+          else if (diLato && aN !== "destra" && cx + cw - pad * .5 - (xx + r.larghezza) >= dL + dist) luna(fL, xx + r.larghezza + dist, y, dL);
+          else sotto = true;
+        }
+        if (fS !== undefined) note.push(fS % 2 ? "solstizio" : "equinozio");
+        if (!note.length && !sotto) return;
+        const sn = { ...tip.settimane, corpo: tip.settimane.corpo * .9, maiuscolo: fS === undefined }, d = sotto ? dL * .8 : 0, sp = sotto && note.length ? d * .6 : 0, disp = cw - 2 * pad - d - sp;
+        let e = R(note.join(" "), sn, col.secondario); if (note.length && e.larghezza > disp) e = R(e.testo, sn, col.secondario, sn.corpo * s * disp / e.larghezza * .98);
+        const l = (note.length ? e.larghezza : 0) + d + sp, x0 = aN === "sinistra" ? cx + pad : aN === "centro" ? cx + (cw - l) / 2 : cx + cw - pad - l;
+        const bN = base + R("0", sn, col.secondario).altezzaMaiuscole + ch * .14;
+        if (sotto) luna(fL, x0, bN - ((note.length ? e.altezzaMaiuscole : d) + d) / 2, d);
+        if (note.length) scrivi(e, x0 + d + sp, bN);
       });
       if (comp.filettiGriglia && ri < gr.righe.length - 1) linea(x + cs, top + ch, x + w, top + ch, .25);
     });
