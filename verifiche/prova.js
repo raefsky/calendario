@@ -15,7 +15,7 @@ verifica("fasi lunari e stagioni 2027", [[2, 6, 0], [2, 21, 2], [3, 20, 4], [6, 
 for (const f of elenco.font) Libreria.aggiungi(bin(f));
 for (const f of elenco.temi) {
   const p = Progetto.nuovo([JSON.parse(readFile(f))]), id = p.temaGlobale;
-  for (const titolo of ["Calendario 2027", "Le principesse e le regine della storia, dodici ritratti"]) for (let n = 0; n <= (titolo[0] === "L" ? 0 : 12); n++) {
+  for (const titolo of ["Calendario 2027", "Le principesse e le regine della storia, dodici ritratti", "Le ".repeat(46)]) for (let n = 0; n <= (titolo[0] === "L" ? 0 : 12); n++) {
     p.titolo = titolo; const r = disegnaPagina(p, n, new Map()), g = r.geometria.sicura, e = r.registro;
     verifica(`${id}, pagina ${n}: testi nell'area sicura e fuori dalla rilegatura`, e.every(({ area: a }) => a.x >= g.x && a.y >= p.stampa.profonditaRilegatura && a.x1 <= g.x1 && a.y1 <= g.y1));
     const urti = e.flatMap((x, i) => e.slice(i + 1).filter(y => interseca(x.area, y.area).w > .05 && x.riga.tocca(x.x, x.y, y.riga, y.x, y.y)).map(y => x.testo + "/" + y.testo));

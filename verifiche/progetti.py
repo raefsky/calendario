@@ -51,7 +51,7 @@ esige($('file-progetto').textContent.startsWith(n),z+': '+m);
 if(n.startsWith('progetto')){esige(/^Immagini mancanti: [^,]*\\.$/.test(m),z+': avviso inatteso: '+m);const t=[...Array(13).keys()];
 reg[n]=t.map(i=>disegnaPagina(p,i,prova.archivio).registro.map(e=>{const a=e.riga?e.riga.ingombro(e.x,e.y,true):e.area;return{testo:e.testo,x:a.x,y:a.y,w:a.w,h:a.h}}));await manda(n+'.pdf',await prova.pdf(t,n==='progetto-1'));}
 await manda(n+'.zip',await prova.zip(n));fatti++;}
-await manda('progetti.json',JSON.stringify(reg));$('didascalia').value='Prova di memoria';$('didascalia').oninput({target:$('didascalia')});if(disco){$('salva').click();await attendi(()=>/: salvato/.test($('file-progetto').textContent),'salva');esige(scelte===1&&await manifesto(nomi.at(-1))===JSON.stringify(prova.p),'primo salvataggio');}await prova.memorizza();
+await manda('progetti.json',JSON.stringify(reg));$('didascalia').value='Prova di memoria';$('didascalia').oninput({target:$('didascalia')});if(disco){$('salva').click();await attendi(()=>/^Salvato in/.test($('messaggio').textContent),'salva');esige(scelte===1&&await manifesto(nomi.at(-1))===JSON.stringify(prova.p),'primo salvataggio');}await prova.memorizza();
 sessionStorage.stato=JSON.stringify({p:JSON.stringify(prova.p),foto:[...prova.archivio.values()].filter(Boolean).length,nome:nomi.at(-1).replace('.calendario.zip',''),fatti});location.reload();}
 }catch(e){await manda('FINE','ERRORE '+e.stack)}})()</script>""" % (srv.server_port, "true" if pulsanti else "false", __import__("json").dumps(list(zips)))
 pagina = (W / "index.html").read_text("utf-8").replace("</body>", prova + "</body>").encode()

@@ -852,7 +852,7 @@ function disegnaPagina(p, n, archivio) {
     const st = { ...tip.mese, corpo: tip.mese.corpo * 1.5 }; let rA = R(String(p.anno), st, col.inchiostro);
     if (rA.larghezza > w) rA = R(String(p.anno), st, col.inchiostro, st.corpo * s * w / rA.larghezza);
     const base = y0 + h + 22 * s + rA.altezzaMaiuscole; scrivi(rA, rA.xIn(x0, w, al), base);
-    let rT = R(p.titolo || " ", tip.anno, col.accento); if (rT.larghezza > w) rT = R(p.titolo, tip.anno, col.accento, rT.corpo * w / rT.larghezza);
+    let rT = R(p.titolo || " ", tip.anno, col.accento); for (let i = 0; i < 5 && rT.larghezza > w; i++) rT = R(p.titolo, tip.anno, col.accento, rT.corpo * w / rT.larghezza);
     // Se il titolo toccherebbe le cifre che scendono sotto la riga (il 7 di Cormorant), va appena più in basso.
     const xA = rA.xIn(x0, w, al), xT = rT.xIn(x0, w, al); let bT = base + 12 * s + rT.altezzaMaiuscole;
     if (rT.tocca(xT, bT, rA, xA, base)) bT = rA.ingombro(xA, base).y1 + 4 * s + rT.altezzaMaiuscole;
