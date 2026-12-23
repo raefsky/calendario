@@ -26,7 +26,7 @@ Le foto TIFF o HEIC di un progetto Mac restano nel progetto, ma qui non si vedon
 ## Modificarlo
 
 Il codice è in `src/`, gli stili in `temi/`. Dopo una modifica: `python3 costruisci.py` ricrea `index.html`.
-`verifiche/esegui.sh` controlla date e testi confronta ogni pagina con quella della versione Mac
+`verifiche/esegui.sh` controlla date e testi, confronta ogni pagina con quella della versione Mac
 e prova lo scambio dei progetti nei due versi. Richiede il progetto Mac.
 
 ## Licenze
