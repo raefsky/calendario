@@ -31,4 +31,5 @@ e prova lo scambio dei progetti nei due versi. Richiede il progetto Mac.
 
 ## Licenze
 
+Il programma è distribuito con licenza PolyForm Noncommercial 1.0.0 (vedi `LICENSE`): uso libero, non commerciale.
 I font in `font/` sono distribuiti con licenza SIL Open Font License: il testo è accanto a ciascun font.
