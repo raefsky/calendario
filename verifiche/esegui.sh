@@ -15,8 +15,9 @@ python3 "$W/verifiche/browser.py" "$1" "$D" & C=$!
 { "$V" --progetti-web "${3:-$1}" "$D" && rm -f "$D/vecchio.calendario.zip" && ditto -c -k --sequesterRsrc --keepParent "$W/../Esempi/Fase 5/Prova.calendario" "$D/vecchio.calendario.zip" &&
   python3 "$W/verifiche/progetti.py" "$D" "$D/vecchio.calendario.zip" "$D"/progetto-?.calendario.zip; } & P=$!
 { rm -f "$D/pulsanti.calendario.zip"; ditto -c -k --keepParent "$W/../Esempi/Fase 5/Prova.calendario" "$D/pulsanti.calendario.zip" && python3 "$W/verifiche/progetti.py" --pulsanti "$D" "$D/pulsanti.calendario.zip"; } & Q=$!
-for x in $A $B $C $P $Q; do wait $x || E=1; done
-"$V" --ritorno-web "$W/../Esempi/Fase 5/Prova.calendario" "$D/web-vecchio.zip" || E=1; "$V" --ritorno-web - "$D/web-nuovo.zip" || E=1
+python3 "$W/verifiche/interfaccia.py" "$1" "$D" & I=$!
+for x in $A $B $C $P $Q $I; do wait $x || E=1; done
+"$V" --ritorno-web "$W/../Esempi/Fase 5/Prova.calendario" "$D/web-vecchio.zip" || E=1; "$V" --ritorno-web - "$D/web-nuovo.zip" || E=1; "$V" --ritorno-web - "$D/ui-opzioni.zip" || E=1
 for i in 1 2 3 4; do "$V" --ritorno-web "$D/progetto-$i.calendario" "$D/web-progetto-$i.zip" || E=1; done
 { ls "$W/temi" | sed "s/.json//"; printf "progetto-%s\n" 1 2 3 4; } | xargs -P 5 -I{} "$V" --confronta-web "$D" {} || E=1
 [ $E = 0 ] && echo "TUTTO BENE" || echo "CI SONO PROBLEMI"; exit $E

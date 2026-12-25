@@ -27,7 +27,7 @@ class Ricevitore(http.server.BaseHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Ricevitore); threading.Thread(target=srv.serve_forever, daemon=True).start()
 prova = """<script>(async()=>{const manda=(n,b)=>fetch('http://127.0.0.1:%d/'+n,{method:'POST',body:b});const $=id=>document.getElementById(id);if(location.hash!=='#pdf'){const i=new Image();i.src='http://127.0.0.1:'+%d+'/'+location.hash.slice(1);document.body.append(i);i.hidden=true}
 const imposta=(id,v)=>{const s=$(id);if(s.type==='checkbox')s.checked=v;else s.value=v;s.onchange({target:s})};const p=prova.p,foto=m=>Progetto.foto(p,m);
-try{await prova.pronto;const file=%s.map(([n,b])=>new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],n));
+try{await prova.pronto;$('procedura').close();const file=%s.map(([n,b])=>new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],n));
 await prova.aggiungi(file.reverse(),false);const msg=$('messaggio').textContent;
 if(Progetto.immagini(p).length!==12||msg)throw new Error('foto non caricate: '+msg);
 for(let m=1;m<13;m++)foto(m).ritaglio={zoom:m===12?.01:1+m%%3*.3,centroX:.5+(m%%5-2)*.05,centroY:.5+(m%%4-2)*.05};

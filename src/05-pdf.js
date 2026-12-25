@@ -61,7 +61,7 @@ const PDF = (() => {
   const ORIENT = { 1: [1, 0, 0, 1, 0, 0], 2: [-1, 0, 0, 1, 1, 0], 3: [-1, 0, 0, -1, 1, 1], 4: [1, 0, 0, -1, 0, 1], 5: [0, -1, -1, 0, 1, 1], 6: [0, -1, 1, 0, 0, 1], 7: [0, 1, 1, 0, 0, 0], 8: [0, 1, -1, 0, 1, 0] };
 
   // pagine: risultati di disegnaPagina. comprimi: funzione zlib facoltativa (null = flussi non compressi).
-  async function crea(pagine, { titolo = "", segni = false, comprimi = null } = {}) {
+  async function crea(pagine, { titolo = "", segni = false, comprimi = null, abbondanza = true, avanza = null } = {}) {
     const w = new Scrittore(), pos = []; const nuovo = () => { pos.push(0); return pos.length; };
     const ogg = (id, s) => { pos[id - 1] = w.n; w.byte(ascii(`${id} 0 obj\n${s}\nendobj\n`)); return id; };
     const flusso = async (id, diz, d, giaPronto = false) => {
@@ -71,12 +71,14 @@ const PDF = (() => {
     w.byte(ascii("%PDF-1.7\n%\xE2\xE3\xCF\xD3\n"));
     const cat = nuovo(), albero = nuovo(), icc = nuovo(); await flusso(icc, "/N 3 /Alternate /DeviceRGB", profiloSRGB());
     const fonts = new Map(), foto = new Map(), alfe = new Map(), idPagine = [];
-    for (const pg of pagine) {
-      const g = pg.geometria, ab = -g.conAbbondanza.x, est = segni ? ab + SEGNI.distanza + SEGNI.lunghezza + 1 : ab, e = est * K;
+    // Le pagine possono essere già disegnate oppure funzioni, disegnate una alla volta.
+    for (let pg of pagine) {
+      if (typeof pg === "function") pg = pg(); await avanza?.(idPagine.length, pagine.length);
+      const g = pg.geometria, ab = abbondanza ? -g.conAbbondanza.x : 0, est = segni ? ab + SEGNI.distanza + SEGNI.lunghezza + 1 : ab, e = est * K;
       const FW = g.finita.w * K, FH = g.finita.h * K, X = x => N(e + x * K), Y = y => N(e + FH - y * K), M = v => N(v * K);
       const uf = new Set(), ux = new Set(), ua = new Set(), out = ["q"], box = r => `${X(r.x)} ${Y(r.y1)} ${M(r.w)} ${M(r.h)} re`;
       const colore = (c, op) => `${[1, 3, 5].map(i => N(parseInt(c.slice(i, i + 2), 16) / 255)).join(" ")} ${op}`;
-      out.push(box(g.conAbbondanza), "W n", "/sRGB cs /sRGB CS");
+      out.push(box(abbondanza ? g.conAbbondanza : g.finita), "W n", "/sRGB cs /sRGB CS");
       for (const c of pg.comandi) {
         if (c.t === "rett") out.push(colore(c.c, "sc"), box(c.r), "f");
         else if (c.t === "linea") out.push(colore(c.c, "SC"), M(c.w) + " w", `${X(c.x0)} ${Y(c.y0)} m ${X(c.x1)} ${Y(c.y1)} l S`);
@@ -123,7 +125,7 @@ const PDF = (() => {
       if (im.profilo) { const i = nuovo(); await flusso(i, `/N ${im.canali}` + (im.profilo.compresso ? " /Filter /FlateDecode" : ""), im.profilo.dati, im.profilo.compresso); sp = `[/ICCBased ${i} 0 R]`; }
       if (im.indici) sp = `[/Indexed ${sp} ${im.tavolozza.length / 3 - 1} <${[...im.tavolozza].map(x => esa(x, 2)).join("")}>]`;
       let diz = `/Type /XObject /Subtype /Image /Width ${im.larghezza} /Height ${im.altezza} /BitsPerComponent ${im.bit}`, m = "";
-      if (im.alfa) { const i = nuovo(); await flusso(i, `${diz} /ColorSpace /DeviceGray /Filter /FlateDecode`, im.alfa, true); m = ` /SMask ${i} 0 R`; }
+      if (im.alfa) { const i = nuovo(); await flusso(i, `${im.bitAlfa ? diz.replace(/\d+$/, im.bitAlfa) : diz} /ColorSpace /DeviceGray /Filter /FlateDecode`, im.alfa, true); m = ` /SMask ${i} 0 R`; } else if (im.maschera) m = ` /Mask [${im.maschera.flatMap(x => [x, x]).join(" ")}]`;
       const fl = im.tipo === "jpeg" ? "/DCTDecode" : "/FlateDecode" + (im.semplice ? "" : ` /DecodeParms << /Predictor 15 /Colors ${im.indici ? 1 : im.canali} /BitsPerComponent ${im.bit} /Columns ${im.larghezza} >>`);
       await flusso(id, `${diz} /ColorSpace ${sp}${m} /Filter ${fl}`, im.dati, true);
     }
@@ -144,5 +146,5 @@ const PDF = (() => {
     w.byte(ascii(`xref\n0 ${pos.length + 1}\n0000000000 65535 f \n${pos.map(p => String(p).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${pos.length + 1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF\n`));
     return w.fine();
   }
-  return { crea };
+  return { crea, profiloSRGB };
 })();

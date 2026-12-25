@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Calendario d'Autore
+GenericName=Photo calendars
+GenericName[it]=Calendari fotografici
+Comment=Create printable photo calendars from your own pictures
+Comment[it]=Crea calendari fotografici da stampare con le tue foto
+Exec=calendario-dautore
+Icon=calendario-dautore
+Terminal=false
+Categories=Graphics;Publishing;
+Keywords=calendar;photo;print;calendario;foto;stampa;
+StartupNotify=true
+StartupWMClass=calendario-dautore

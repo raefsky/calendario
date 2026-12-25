@@ -35,7 +35,7 @@ const Zip = (() => {
     }
     return out;
   }
-  return { scrivi, apri };
+  return { scrivi, apri, crc };
 })();
 
 // SHA-256 per i contesti in cui il browser non offre crypto.subtle.

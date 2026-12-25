@@ -1,0 +1,7 @@
+#!/bin/sh
+# Apre Calendario d'Autore in una finestra propria di Chromium, con un profilo separato:
+# il lavoro in corso resta in questa cartella anche se si cancellano i dati della normale navigazione.
+set -e
+profilo="${XDG_CONFIG_HOME:-$HOME/.config}/calendario-dautore"
+exec chromium --user-data-dir="$profilo" --class=calendario-dautore --no-first-run --no-default-browser-check \
+  --app=file:///usr/share/calendario-dautore/index.html "$@"

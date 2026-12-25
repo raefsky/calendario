@@ -4,56 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendario d'Autore</title>
+<link rel="icon" href="data:image/svg+xml,/*ICONA*/">
 <style>/*STILE*/</style>
 </head>
 <body>
 <nav id="pagine" aria-label="Pagine del calendario"></nav>
-<main id="tela"><canvas id="foglio" aria-label="Anteprima della pagina"></canvas></main>
+<main>
+  <div id="barra" role="toolbar" aria-label="Comandi">
+    <button id="annulla" title="Annulla l'ultima modifica (Ctrl+Z)">Annulla</button><button id="ripristina" title="Ripristina (Ctrl+Maiusc+Z)">Ripristina</button><i></i>
+    <button id="scegli" title="Le foto riempiono i mesi vuoti in ordine di nome (Ctrl+I)">Aggiungi foto…</button><i></i>
+    <button id="vediTavolo" title="I dodici mesi affiancati, da riordinare trascinandoli (Ctrl+L)">Tavolo luminoso</button><button id="vediGuide" title="Abbondanza, area sicura, rilegatura e punto focale (Ctrl+G)">Guide</button><button id="vediRighelli">Righelli</button><button id="vediAnteprima" title="Solo la pagina, senza pannelli (Ctrl+Maiusc+P)">Anteprima</button>
+    <b></b><button id="esporta" title="Controlli di stampa ed esportazione (Ctrl+E)">Esporta…</button>
+  </div>
+  <div id="tela"><canvas id="foglio" aria-label="Anteprima della pagina"></canvas><div id="tavolo" hidden></div></div>
+  <p id="messaggio" role="status"></p>
+</main>
 <aside>
   <h1>Calendario d'Autore</h1>
   <p id="stato"></p>
   <section><h2>Progetto</h2>
     <p id="file-progetto"></p>
-    <div class="riga"><button id="nuovo">Nuovo</button><button id="apri">Apri…</button><button id="salva">Salva</button><button id="salvaNome">Salva con nome…</button></div>
-    <input type="file" id="sceltaProgetto" accept=".zip,application/zip" hidden>
+    <div class="riga"><button id="nuovo">Nuovo…</button><button id="apri">Apri…</button><button id="salva">Salva</button><button id="salvaNome">Salva con nome…</button></div>
+    <div class="riga"><button id="nuovoVuoto">Nuovo vuoto</button><button id="cercaFoto" hidden>Cerca le foto mancanti…</button></div>
     <p id="nota-memoria">Alla riapertura ritrovi il lavoro com'era. Salvalo in un file per conservarlo o portarlo sul Mac.</p>
   </section>
-  <section><h2>Calendario</h2>
-    <div class="riga"><label for="stile">Stile</label><select id="stile"></select></div>
-    <div class="riga" id="stileProprio"><span></span><button id="comeGli">Usa quello del calendario</button></div>
-    <div class="riga"><label for="anno">Anno</label><input type="number" id="anno" min="1990" max="2100" step="1"></div>
-    <div class="riga"><label for="formato">Formato</label><select id="formato"></select></div>
-    <div class="riga"><label for="titolo">Titolo</label><input type="text" id="titolo" maxlength="80"></div>
-    <div class="riga"><label><input type="checkbox" id="settimane"> Numero delle settimane</label></div>
-    <div class="riga"><label><input type="checkbox" id="lune"> Fasi lunari</label></div>
-    <div class="riga"><label><input type="checkbox" id="stagioni"> Equinozi e solstizi</label></div>
-    <div class="riga"><label><input type="checkbox" id="guide" checked> Guide di stampa</label></div>
-    <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
-    <button class="pieno" id="scegli">Aggiungi foto…</button>
-    <p>Le foto riempiono i mesi vuoti in ordine di nome. Puoi anche trascinarle sulla pagina.</p>
-  </section>
-  <section id="sezCopertina"><h2>Copertina</h2>
-    <div class="riga"><label><input type="checkbox" id="includi" checked> Includi nel calendario</label></div>
-    <div class="riga"><label for="collage">Foto</label><select id="collage"><option value="griglia">Griglia</option><option value="mosaico">Mosaico, un mese in evidenza</option></select></div>
-    <div class="riga"><label for="principale">In evidenza</label><select id="principale"></select></div>
-    <div class="riga"><label><input type="checkbox" id="etichette" checked> Nome del mese sotto le foto</label></div>
-  </section>
-  <section id="sezFoto"><h2 id="titoloFoto">Foto</h2>
+  <details open id="sezTavola"><summary>Tavola</summary></details>
+  <details open id="sezFoto"><summary id="titoloFoto">Foto</summary>
     <p id="datiFoto"></p>
     <div class="riga"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0" max="1" step="any"><span id="percento"></span></div>
-    <div class="riga"><button id="intera">Foto intera</button><button id="riempi">Riempi l'area</button></div>
+    <div class="riga"><button id="intera">Foto intera</button><button id="riempi">Riempi l'area</button><button id="centra">Centra</button></div>
+    <div class="riga"><button id="focale" title="Il punto che resta al centro nel collage della copertina">Scegli il punto focale</button><button id="togliFocale">Togli punto focale</button></div>
     <div class="riga"><button id="sostituisci">Scegli la foto…</button><button id="togli">Togli</button></div>
-    <div class="riga"><label for="didascalia">Didascalia</label><input type="text" id="didascalia" maxlength="120"></div>
-    <p>Trascina la foto per inquadrarla. Per scambiare due mesi, trascina uno sull'altro nell'elenco a sinistra.</p>
-  </section>
-  <section><h2>Stampa</h2>
-    <div class="riga"><label for="cosa">Pagine</label><select id="cosa"><option value="tutte">Tutto il calendario</option><option value="una">Solo questa pagina</option></select></div>
-    <div class="riga"><label><input type="checkbox" id="segni"> Segni di taglio</label></div>
-    <button class="pieno" id="esporta">Esporta il PDF</button>
-    <p id="datiStampa"></p><p>Le foto entrano nel PDF senza essere ricompresse.</p>
-  </section>
-  <p id="messaggio" role="status"></p>
+    <p id="notaZoom">Sotto il 100% attorno alla foto si vede il fondo della pagina: il colore o l'immagine di sfondo.</p>
+    <p>Trascina la foto per inquadrarla; Ctrl e rotella per lo zoom, oppure i tasti + e −.</p>
+    <dl id="generazione"></dl><dl id="guidaFoto"></dl>
+  </details>
+  <details open id="sezCopertina"><summary>Collage</summary></details>
+  <details open id="sezTema"><summary>Stile</summary></details>
+  <details id="sezColori"><summary>Colori</summary></details>
+  <details id="sezTipografia"><summary>Caratteri</summary></details>
+  <details id="sezComposizione"><summary>Composizione</summary></details>
+  <details open id="sezCalendario"><summary>Calendario</summary></details>
+  <details id="sezFormato"><summary>Formato e stampa</summary></details>
 </aside>
+<button id="esciAnteprima" hidden>Esci dall'anteprima</button>
+<input type="file" id="file" accept=".jpg,.jpeg,.png,.tif,.tiff,image/jpeg,image/png,image/tiff" multiple hidden>
+<input type="file" id="sceltaProgetto" accept=".zip,application/zip" hidden>
+<input type="file" id="cartella" webkitdirectory hidden>
+<dialog id="procedura" aria-labelledby="passoTitolo">
+  <div id="passi"><h2>Nuovo calendario</h2><ol id="elencoPassi"></ol><b></b><label><input type="checkbox" id="allAvvio"> Mostra all'avvio</label></div>
+  <div id="passo"><p id="passoNumero"></p><h1 id="passoTitolo"></h1><div id="passoCorpo"></div>
+    <footer><button id="proceduraChiudi">Annulla</button><b></b><button id="indietro">Indietro</button><button id="avanti" class="forte">Avanti</button></footer></div>
+</dialog>
+<dialog id="uscita" aria-labelledby="uscitaTitolo">
+  <h1 id="uscitaTitolo">Esporta</h1>
+  <div id="uscitaCorpo">
+    <div id="uscitaScelte">
+      <p><label><input type="radio" name="quali" value="tutte" checked> <span id="uscitaTutte"></span></label><br><label><input type="radio" name="quali" value="una"> <span id="uscitaUna"></span></label></p>
+      <p><label><input type="radio" name="tipo" value="pdf" checked> PDF</label> <label><input type="radio" name="tipo" value="png"> PNG</label> <label><input type="radio" name="tipo" value="jpeg"> JPEG</label></p>
+      <p><label><input type="checkbox" id="conAbbondanza" checked> <span id="uscitaAbbondanza"></span></label></p>
+      <p id="rigaSegni"><label><input type="checkbox" id="segni"> Segni di taglio</label></p>
+      <p id="rigaPPI"><label>Risoluzione <select id="ppi"><option value="300">300 PPI</option><option value="200">200 PPI</option><option value="150">150 PPI</option></select></label></p>
+      <p id="uscitaNota"></p>
+    </div>
+    <div id="uscitaControlli"><h2>Controlli di prestampa</h2><p id="riepilogo"></p><div id="problemi"></div>
+      <p>Controllati: foto mancanti, risoluzione effettiva, testi fuori dall'area sicura o nella rilegatura, date ricalcolate per un'altra strada. Un clic su una riga porta alla pagina.</p></div>
+  </div>
+  <footer><p>Colore RGB (sRGB). CMYK e PDF/X non sono gestiti.</p><b></b><button id="uscitaChiudi">Annulla</button><button id="uscitaVai" class="forte">Esporta</button></footer>
+</dialog>
 <script>/*CODICE*/</script>
 </body>
 </html>

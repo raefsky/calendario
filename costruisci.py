@@ -10,6 +10,8 @@ font = [base64.b64encode(p.read_bytes()).decode() for p in sorted((q / "font").r
 js = "\n".join(p.read_text("utf-8") for p in sorted((q / "src").glob("*.js")))
 dati = "const TEMI = " + json.dumps(temi, ensure_ascii=False) + ";\nconst FONT_B64 = " + json.dumps(font) + ";\n"
 html = (q / "src/pagina.html").read_text("utf-8")
+from urllib.parse import quote
+html = html.replace("/*ICONA*/", quote((q / "icona/calendario-dautore.svg").read_text("utf-8")))
 html = html.replace("/*STILE*/", (q / "src/stile.css").read_text("utf-8")).replace("/*CODICE*/", (dati + js).replace("</script", "<\\/script"))
 (q / "index.html").write_text(html, "utf-8")
 print(f"index.html: {(q / 'index.html').stat().st_size / 1e6:.1f} MB, {len(temi)} stili, {len(font)} font, famiglie usate: {', '.join(sorted(usate))}")

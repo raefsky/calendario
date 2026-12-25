@@ -1,0 +1,27 @@
+# Costruisce il pacchetto .deb e lo prova su Debian 13 (amd64): installazione, menu, icona, avvio, uso della pagina, rimozione.
+name: Pacchetto Debian
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: debian:trixie
+      options: --privileged --shm-size=1g
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates python3
+      - uses: actions/checkout@v4
+      - run: python3 debian/pacchetto.py /tmp
+      - run: bash verifiche/debian.sh /tmp/calendario-dautore_*_all.deb /tmp/esito
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: esito-debian
+          path: |
+            /tmp/esito
+            /tmp/*.deb

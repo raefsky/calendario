@@ -60,7 +60,8 @@ function geometria(p) {
   let testo = sicura;
   if (s.rilegatura === "alto") { const y = Math.max(sicura.y, s.profonditaRilegatura + 4); testo = Rett(sicura.x, y, sicura.w, sicura.y1 - y); }
   if (s.rilegatura === "sinistra") { const x = Math.max(sicura.x, s.profonditaRilegatura + 4); testo = Rett(x, sicura.y, sicura.x1 - x, sicura.h); }
-  return { finita, conAbbondanza: rientra(finita, -s.abbondanza), sicura, testo, scala: Math.min(W, H) / 297 };
+  const l = s.profonditaRilegatura, zona = s.rilegatura === "alto" ? Rett(0, 0, W, l) : s.rilegatura === "sinistra" ? Rett(0, 0, l, H) : null;
+  return { finita, conAbbondanza: rientra(finita, -s.abbondanza), sicura, testo, zona, scala: Math.min(W, H) / 297 };
 }
 
 // Inquadratura non distruttiva: centro e zoom rispetto al riempimento dell'area.
@@ -98,6 +99,17 @@ const Progetto = {
   foto(p, n) { return this.pagina(p, n).foto[0]; },
   tema(p, pg) { return p.temi.find(t => t.id === pg.temaID) || p.temi.find(t => t.id === p.temaGlobale) || p.temi[0]; },
   collage(p) { return p.opzioniCollage ??= { disposizione: "griglia", mesePrincipale: 1, spazio: 3, etichette: true }; },
+  // Foto e didascalia si spostano insieme; stile e layout restano al mese.
+  sposta(p, da, a) {
+    const pg = Array.from({ length: 12 }, (_, i) => this.pagina(p, i + 1)), seq = pg.map(x => [x.foto, x.didascalia]); seq.splice(a - 1, 0, ...seq.splice(da - 1, 1));
+    pg.forEach((x, i) => { [x.foto, x.didascalia] = seq[i]; });
+  },
+  scambia(p, a, b) { const x = this.pagina(p, a), y = this.pagina(p, b); for (const k of ["foto", "didascalia"]) [x[k], y[k]] = [y[k], x[k]]; },
+  // Riporta uno stile ai valori di partenza, conservando il nome di quelli personali.
+  ripristina(p, id, originali) {
+    const i = p.temi.findIndex(t => t.id === id), t = p.temi[i], o = originali.find(x => x.id === (t.origine ?? id)); if (!o) return false;
+    const n = JSON.parse(JSON.stringify(o)); n.id = id; if (t.origine) { n.origine = t.origine; n.nome = t.nome; } p.temi[i] = n; return true;
+  },
   immagini(p) { return p.pagine.flatMap(x => [...x.foto, ...(x.sfondo ? [x.sfondo] : [])]).filter(f => f.hash); }
 };
 
@@ -134,12 +146,23 @@ function aree(p, c, layout) {
   return { foto, blocco: Rett(x0, alto, x1 - x0, Math.min(H - marg, T.y1) - alto) };
 }
 
+// Area della foto principale (mm), limitata alla pagina con abbondanza; null per la copertina.
+function areaFoto(p, n) { const pg = Progetto.pagina(p, n), c = Progetto.tema(p, pg).composizione; return n ? interseca(aree(p, c, pg.layout || c.layout).foto, geometria(p).conAbbondanza) : null; }
+
+// Proporzioni e pixel consigliati per generare o scattare una foto adatta all'area.
+function guidaFoto(a) {
+  const r = a.w / a.h, h0 = Math.sqrt(2.8e6 / r), px = (v, ppi) => Math.ceil(v / 25.4 * ppi), m64 = v => Math.max(64, Math.round(v / 64) * 64), w = m64(h0 * r), h = m64(h0), R2 = Math.SQRT2;
+  const noti = [["1:1", 1], ["4:5", .8], ["5:7", 5 / 7], ["2:3", 2 / 3], ["3:4", .75], ["1:√2", 1 / R2], ["5:4", 1.25], ["7:5", 1.4], ["3:2", 1.5], ["4:3", 4 / 3], ["√2:1", R2], ["16:9", 16 / 9]].sort((x, y) => Math.abs(x[1] - r) - Math.abs(y[1] - r))[0];
+  return { rapporto: Math.abs(noti[1] - r) / r < .015 ? "circa " + noti[0] : r.toFixed(3).replace(".", ",") + " : 1", px300: [px(a.w, 300), px(a.h, 300)], px200: [px(a.w, 200), px(a.h, 200)], consigliata: [w, h], ppi: w / (a.w / 25.4) };
+}
+
 // Disegna la pagina n del progetto. `archivio` è una Map hash → foto letta da Immagini.leggi.
-// Restituisce { comandi, registro, geometria, areaFoto }.
-function disegnaPagina(p, n, archivio) {
+// Restituisce { comandi, registro, geometria, areaFoto } più ciò che serve ai controlli: foto, giorni e settimane disegnati.
+// etichette = false toglie le misure scritte nel segnaposto (miniature).
+function disegnaPagina(p, n, archivio, etichette = true) {
   const pag = Progetto.pagina(p, n), { colori: col, tipografia: tip, composizione: comp } = Progetto.tema(p, pag);
   const g = geometria(p), s = g.scala, layout = pag.layout || comp.layout;
-  const comandi = [], registro = [];
+  const comandi = [], registro = [], fotografie = [], giorni = [], settimane = [];
   const rett = (r, c) => comandi.push({ t: "rett", r, c });
   const linea = (x0, y0, x1, y1, pt) => comandi.push({ t: "linea", x0, y0, x1, y1, w: mm(pt), c: col.filetti });
   const cornice = (r, pt) => comandi.push({ t: "cornice", r, w: mm(pt), c: col.filetti });
@@ -147,16 +170,24 @@ function disegnaPagina(p, n, archivio) {
   const scrivi = (r, x, y) => { comandi.push({ t: "testo", riga: r, x, y }); registro.push({ testo: r.testo, area: r.ingombro(x, y), riga: r, x, y }); };
 
   rett(g.conAbbondanza, col.carta);
-  function fotografia(area, f, ritaglio) {
-    const foto = f?.hash && archivio.get(f.hash);
-    if (foto) return comandi.push({ t: "foto", area, dove: Inq.rettangolo(area, foto.pixel, ritaglio), foto });
-    rett(area, col.segnaposto); if (!f?.hash) return;
+  function fotografia(area, f, ritaglio, tipo = "foto") {
+    const foto = f?.hash && archivio.get(f.hash), dati = { tipo, file: f?.nomeFile || "senza nome", assente: !f?.hash, mancante: !!f?.hash && !foto, illeggibile: !!f?.hash && foto === null }; fotografie.push(dati);
+    if (foto) { dati.ppi = Inq.ppi(area, foto.pixel, ritaglio.zoom); dati.senzaProfilo = !foto.nomeProfilo; return comandi.push({ t: "foto", area, dove: Inq.rettangolo(area, foto.pixel, ritaglio), foto, hash: f.hash }); }
+    rett(area, col.segnaposto);
+    if (!f?.hash) {
+      if (tipo !== "foto" || !etichette) return;
+      const lin = i => parseInt(col.segnaposto.slice(i, i + 2), 16) / 255, chiaro = .2126 * lin(1) + .7152 * lin(3) + .0722 * lin(5) < .45, st = { ...tip.secondario, corsivo: false, maiuscolo: false };
+      const v = interseca(area, g.finita), it = x => String(x).replace(/\B(?=(\d{3})+$)/g, "."), px = x => it(Math.ceil(x / 25.4 * 300));
+      [`Fotografia · ${Cal.mesi[n - 1]}`, `${area.w.toFixed(0)} × ${area.h.toFixed(0)} mm con abbondanza`, `${px(area.w)} × ${px(area.h)} px a 300 PPI`].forEach((t, i) => {
+        const r = R(t, st, chiaro ? "#FFFFFF" : "#000000", undefined, chiaro ? .62 : .5); comandi.push({ t: "testo", riga: r, x: r.xIn(v.x, v.w, "centro"), y: v.y + v.h / 2 + (i - 1) * 4.2 * s }); });
+      return;
+    }
     const v = interseca(area, g.finita), st = { ...tip.secondario, corsivo: false, maiuscolo: false };
     [archivio.get(f.hash) === null ? "Formato non leggibile qui" : "Immagine mancante", f.nomeFile || ""].forEach((t, i) => { const r = R(t, st, "#9E1F1A"); comandi.push({ t: "testo", riga: r, x: r.xIn(v.x, v.w, "centro"), y: v.y + v.h / 2 + i * 4.2 * s }); });
   }
   const crediti = () => { if (p.crediti) { const r = R(p.crediti, tip.secondario, col.secondario); scrivi(r, r.xIn(g.testo.x, g.testo.w, comp.allineamento === "centro" ? "centro" : "sinistra"), g.testo.y1 - r.discendente); } };
-  if (pag.sfondo?.hash) fotografia(g.conAbbondanza, pag.sfondo, pag.sfondo.ritaglio);
-  if (n === 0) { copertina(); crediti(); return { comandi, registro, geometria: g, areaFoto: null }; }
+  if (pag.sfondo?.hash) fotografia(g.conAbbondanza, pag.sfondo, pag.sfondo.ritaglio, "sfondo");
+  if (n === 0) { copertina(); crediti(); return { comandi, registro, fotografie, giorni, settimane, geometria: g, areaFoto: null }; }
 
   const a = aree(p, comp, layout), opz = p.calendario || {}, gr = Cal.griglia(p.anno, n, opz), area = interseca(a.foto, g.conAbbondanza);
   fotografia(area, pag.foto[0], pag.foto[0]?.ritaglio);
@@ -183,13 +214,13 @@ function disegnaPagina(p, n, archivio) {
     for (const e of elenco) { scrivi(e, e.xIn(gx, gw, al), y); y += inter; }
   }
   crediti();
-  return { comandi, registro, geometria: g, areaFoto: area };
+  return { comandi, registro, fotografie, giorni, settimane, geometria: g, areaFoto: area };
 
   function copertina() {
     const T = g.testo, W = g.finita.w, H = g.finita.h, marg = Math.max(comp.margine * s, p.stampa.areaSicura), c = Progetto.collage(p);
     const x0 = Math.max(marg, T.x), y0 = Math.max(marg, T.y), w = W - marg - x0, h = (W > H ? .62 : .66) * H - y0, al = comp.allineamento === "centro" ? "centro" : "sinistra";
     for (const [m, r] of celleCollage(Rett(x0, y0, w, h), c, W > H, c.spazio * s, c.etichette ? 7 * s : 0)) {
-      const q = Progetto.foto(p, m), pf = q?.puntoFocale; fotografia(r, q, pf?.length === 2 ? { centroX: pf[0], centroY: pf[1], zoom: 1 } : { ...q?.ritaglio, zoom: 1 });
+      const q = Progetto.foto(p, m), pf = q?.puntoFocale; fotografia(r, q, pf?.length === 2 ? { centroX: pf[0], centroY: pf[1], zoom: 1 } : { ...q?.ritaglio, zoom: 1 }, "collage");
       if (c.etichette) { const e = R(Cal.mesi[m - 1], tip.secondario, col.secondario); scrivi(e, e.xIn(r.x, r.w, al), r.y1 + 4.2 * s); }
     }
     const st = { ...tip.mese, corpo: tip.mese.corpo * 1.5 }; let rA = R(String(p.anno), st, col.inchiostro);
@@ -243,12 +274,13 @@ function disegnaPagina(p, n, archivio) {
     const luna = (f, x, y, d) => { const r = Rett(x, y, d, d); comandi.push({ t: "luna", fase: f, r, w: mm(.4), c: col.secondario }); registro.push({ testo: Astro.nomi[f], area: r }); };
     gr.righe.forEach((riga, ri) => {
       const top = y + hT + ri * ch, base = top + (ch + hN) / 2 - ch * .08;
-      if (p.mostraSettimane) scrivi(R(String(riga.settimana), tip.settimane, col.secondario), x, base);
+      if (p.mostraSettimane) { scrivi(R(String(riga.settimana), tip.settimane, col.secondario), x, base); settimane.push({ numero: riga.settimana, lunedi: riga.caselle[0].n }); }
       riga.caselle.forEach((c, ci) => {
         if (!c.delMese && p.giorniAdiacenti === "nascondi") return;
         const st = c.delMese && c.festivo ? tip.numeriFestivi : tip.numeri;
         const r = R(String(c.giorno), st, !c.delMese ? col.secondario : c.festivo ? col.festivo : col.inchiostro, st.corpo * s * fN, c.delMese || p.giorniAdiacenti === "mostra" ? 1 : .42);
         const cx = x + cs + ci * cw, xx = r.xIn(cx + pad, cw - 2 * pad, aN); scrivi(r, xx, base); if (!c.delMese) return;
+        giorni.push({ n: c.n, giorno: c.giorno, mese: c.mese, anno: c.anno, colonna: ci, festivo: c.festivo });
         const fen = astro.get(c.n) || [], fL = fen.find(f => f < 4), fS = fen.find(f => f > 3), note = [...c.estere]; let sotto = false;
         if (fL !== undefined) {
           const dist = dL * .55, y = base - (hN + dL) / 2;

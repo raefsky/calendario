@@ -25,7 +25,7 @@ class Ricevitore(http.server.BaseHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Ricevitore); threading.Thread(target=srv.serve_forever, daemon=True).start()
 prova = """<script>(async()=>{const U='http://127.0.0.1:%d/',manda=(n,b)=>fetch(U+n,{method:'POST',body:b}),$=id=>document.getElementById(id),esige=(c,t)=>{if(!c)throw new Error(t)};
 window.confirm=()=>true;
-try{await prova.pronto;const s=JSON.parse(sessionStorage.stato||'null');
+try{await prova.pronto;$('procedura').close();const s=JSON.parse(sessionStorage.stato||'null');
 const attendi=async(f,t)=>{for(let i=0;i<200;i++){if(f())return;await new Promise(r=>setTimeout(r,50));}throw new Error('attesa: '+t+' '+$('messaggio').textContent+' '+$('file-progetto').textContent)};
 let disco=null,scelte=0;if(%s)disco=await navigator.storage.getDirectory();
 window.showSaveFilePicker=async o=>{scelte++;return disco.getFileHandle(o.suggestedName,{create:true})};window.showOpenFilePicker=async()=>[await disco.getFileHandle(s.nome+'.calendario.zip')];
@@ -37,7 +37,7 @@ esige([...prova.archivio.values()].filter(Boolean).length===s.foto,'dopo la rica
 if(disco){ // il file su disco resta collegato anche dopo la ricarica: Salva non chiede di nuovo dove
 $('didascalia').value='Seconda';$('didascalia').oninput({target:$('didascalia')});esige(/non salvate/.test($('file-progetto').textContent),'modifica non segnalata');$('salva').click();await attendi(()=>/: salvato/.test($('file-progetto').textContent),'secondo salvataggio');
 esige(scelte===0,'Salva ha chiesto di nuovo il file');esige(await manifesto(s.nome+'.calendario.zip')===JSON.stringify(prova.p),'file diverso dal lavoro');
-$('nuovo').click();await attendi(()=>!prova.archivio.size,'nuovo');await attendi(()=>!$('messaggio').textContent,'nuovo');$('apri').click();await attendi(()=>/aperto|mancanti/.test($('messaggio').textContent),'apri');esige(Progetto.pagina(prova.p,1).didascalia==='Seconda','riaperto diverso');}
+$('nuovoVuoto').click();await attendi(()=>!prova.archivio.size,'nuovo');await attendi(()=>!$('messaggio').textContent,'nuovo');$('apri').click();await attendi(()=>/aperto|mancanti/.test($('messaggio').textContent),'apri');esige(Progetto.pagina(prova.p,1).didascalia==='Seconda','riaperto diverso');}
 const prima=JSON.stringify(prova.p);await prova.apriProgetto(new File(['niente'],'rotto.zip'));esige(/danneggiato/.test($('messaggio').textContent),'zip rovinato accettato');
 const mio=nome=>[{nome:'a.calendario/manifest.json',blob:new Blob([nome])}];
 for(const m of ['{','{"schemaVersion":9}','{"schemaVersion":1}']){await prova.apriProgetto(new File([await Zip.scrivi(mio(m))],'x.zip'));esige($('messaggio').className==='avviso','manifest non valido accettato: '+m);}
