@@ -6,7 +6,7 @@ W="$(cd "$(dirname "$0")/.." && pwd)"; DEB="$(readlink -f "$1")"; E="$2"; mkdir 
 bene() { echo "ok  $*" | tee -a "$E/esito.txt"; }
 . /etc/os-release; echo "$PRETTY_NAME, $(dpkg --print-architecture)" | tee "$E/esito.txt"; [ "$VERSION_ID" = 13 ] && [ "$(dpkg --print-architecture)" = amd64 ]
 export DEBIAN_FRONTEND=noninteractive
-apt-get install -y --no-install-recommends "$DEB" > "$E/installazione.txt" 2>&1; bene "installato con apt insieme a Chromium $(dpkg-query -W -f '${Version}' chromium)"
+apt-get install -y "$DEB" > "$E/installazione.txt" 2>&1; bene "installato con apt insieme a Chromium $(dpkg-query -W -f '${Version}' chromium)"
 apt-get install -y --no-install-recommends xvfb xauth dbus-x11 xfwm4 libgtk-3-bin libgtk-3-0t64 hicolor-icon-theme gir1.2-gtk-3.0 python3-gi desktop-file-utils lintian imagemagick poppler-utils x11-utils xdotool fonts-noto-core man-db >> "$E/installazione.txt" 2>&1
 dpkg --verify $P; (cd / && md5sum -c --quiet /var/lib/dpkg/info/$P.md5sums); cmp "$W/index.html" /usr/share/$P/index.html; bene "file installati integri"
 lintian --tag-display-limit 0 "$DEB" | tee "$E/lintian.txt" || true; ! grep '^E:' "$E/lintian.txt"; bene "lintian senza errori"
@@ -19,8 +19,9 @@ a = [x for x in Gio.AppInfo.get_all() if x.get_id() == "calendario-dautore.deskt
 for d in (16, 32, 48, 256): i = Gtk.IconTheme.get_default().lookup_icon("calendario-dautore", d, 0); assert i and "calendario-dautore" in i.get_filename(); print(a[0].get_display_name(), d, i.get_filename())
 PY
 xfwm4 >/dev/null 2>&1 & sleep 1
-gtk-launch $P >/dev/null 2>&1 &
-for i in $(seq 60); do F=$(xdotool search --onlyvisible --class $P 2>/dev/null | head -1 || true); [ -n "$F" ] && break; sleep .5; done; [ -n "$F" ]
+gtk-launch $P > "$E/avvio.txt" 2>&1 &
+for i in $(seq 60); do F=$(xdotool search --onlyvisible --class $P 2>/dev/null | head -1 || true); [ -n "$F" ] && break; sleep .5; done
+[ -n "$F" ] || { echo "Finestra non trovata"; tail -20 "$E/avvio.txt"; ps -u "$(id -u)" -o pid,args | cut -c1-200 | head -20; xwininfo -root -tree | head -40; import -window root "$E/avvio.png"; exit 1; }
 sleep 7; xprop -id "$F" WM_CLASS _NET_WM_NAME | tee "$E/finestra.txt"; import -window root "$E/avvio.png"
 ls "$HOME/.config/$P" >/dev/null
 pkill -u "$(id -u)" chromium || true; sleep 1

@@ -32,12 +32,13 @@ def archivio(voci):  # tar.xz con proprietario root e date fisse
             else: i.size = len(dati); t.addfile(i, io.BytesIO(dati))
     return lzma.compress(b.getvalue(), preset=6)
 
+# chromium-sandbox: Chromium non parte dove il nucleo vieta gli spazi utente non privilegiati; Debian non lo installa da sé.
 control = f"""Package: calendario-dautore
 Version: {versione}
 Section: graphics
 Priority: optional
 Architecture: all
-Depends: chromium
+Depends: chromium, chromium-sandbox
 Installed-Size: {sum(-(-len(d) // 1024) for d, _ in file.values()) + 30}
 Maintainer: {chi}
 Homepage: https://github.com/raefsky/calendario
